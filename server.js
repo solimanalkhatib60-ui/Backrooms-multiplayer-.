@@ -1,4 +1,3 @@
-```javascript
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -78,7 +77,7 @@ io.on('connection', (socket) => {
   socket.on('create_party', ({ name, token, level = 0, difficulty = 'normal' }) => {
     const code = generateCode();
     const seed = Math.floor(Math.random() * 1000000) + 1;
-    const playerToken = token || `tok_${socket.id}`;
+    const playerToken = token || 'tok_' + socket.id;
     const party = {
       code,
       hostId: socket.id,
@@ -134,7 +133,7 @@ io.on('connection', (socket) => {
       return;
     }
 
-    const playerToken = token || `tok_${socket.id}`;
+    const playerToken = token || 'tok_' + socket.id;
     const existing = party.players.get(playerToken);
 
     if (existing) {
@@ -148,7 +147,7 @@ io.on('connection', (socket) => {
       if (!party.hostId) party.hostId = socket.id;
     } else {
       if (party.players.size >= MAX_PLAYERS) {
-        socket.emit('party_error', `الغرفة ممتلئة (الحد الأقصى ${MAX_PLAYERS} لاعبين).`);
+        socket.emit('party_error', 'الغرفة ممتلئة (الحد الأقصى ' + MAX_PLAYERS + ' لاعبين).');
         return;
       }
       party.players.set(playerToken, {
@@ -462,6 +461,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Backrooms 3D Co-op Server listening on port ${PORT}`);
+  console.log('Backrooms 3D Co-op Server listening on port ' + PORT);
 });
-```
