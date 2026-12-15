@@ -54,6 +54,7 @@ function serializePlayers(party) {
     flashlightOn: p.flashlightOn,
     sprinting: p.sprinting,
     noise: p.noise,
+    hp: typeof p.hp === 'number' ? p.hp : 100,
     status: p.status, // 'alive' | 'downed' | 'dead'
     connected: p.connected
   }));
@@ -103,6 +104,8 @@ io.on('connection', (socket) => {
       flashlightOn: true,
       sprinting: false,
       noise: 0,
+      hp: 100,
+      lastHitAt: 0,
       status: 'alive',
       connected: true,
       graceTimer: null
@@ -158,6 +161,8 @@ io.on('connection', (socket) => {
         flashlightOn: true,
         sprinting: false,
         noise: 0,
+        hp: 100,
+        lastHitAt: 0,
         status: 'alive',
         connected: true,
         graceTimer: null
@@ -206,6 +211,8 @@ io.on('connection', (socket) => {
     for (const p of party.players.values()) {
       p.status = 'alive';
       p.noise = 0;
+      p.hp = 100;
+      p.lastHitAt = 0;
     }
     io.to(party.code).emit('game_started', {
       seed: party.seed,
@@ -231,6 +238,7 @@ io.on('connection', (socket) => {
     party.switches = {};
     for (const p of party.players.values()) {
       if (p.status === 'downed') p.status = 'alive';
+      if (p.status === 'alive') { p.hp = 100; p.lastHitAt = 0; }
     }
     io.to(party.code).emit('level_advanced', {
       level: party.level,
@@ -341,6 +349,34 @@ io.on('connection', (socket) => {
     }
   });
 
+  socket.on('monster_attack_player', ({ targetId, lvl, damage, ex, ez }) => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party || party.hostId !== socket.id || !party.started) return;
+    const now = Date.now();
+    for (const p of party.players.values()) {
+      if (p.id === targetId) {
+        if (!p.connected || p.status !== 'alive') return;
+        if (now - (p.lastHitAt || 0) < 1100) return;
+        p.lastHitAt = now;
+        const dmg = Math.max(10, Math.min(100, Number(damage) || 50));
+        p.hp = Math.max(0, (typeof p.hp === 'number' ? p.hp : 100) - dmg);
+        const lethal = p.hp <= 0;
+        io.to(party.code).emit('monster_attack_result', {
+          targetId: p.id,
+          targetName: p.name,
+          hp: p.hp,
+          damage: dmg,
+          lethal,
+          lvl: Number(lvl) || 0,
+          ex: Number(ex) || 0,
+          ez: Number(ez) || 0
+        });
+        break;
+      }
+    }
+  });
+
   socket.on('revive_player', ({ targetId }) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
@@ -348,6 +384,8 @@ io.on('connection', (socket) => {
     for (const p of party.players.values()) {
       if (p.id === targetId && p.status === 'downed') {
         p.status = 'alive';
+        p.hp = 100;
+        p.lastHitAt = 0;
         io.to(party.code).emit('player_status_changed', { id: targetId, name: p.name, status: 'alive' });
         break;
       }
