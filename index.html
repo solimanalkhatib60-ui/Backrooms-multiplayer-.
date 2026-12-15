@@ -95,6 +95,40 @@
       pointer-events: auto !important;
     }
 
+    #hud-visibility-dock {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 30; display: flex; align-items: center; gap: 6px;
+      pointer-events: auto;
+    }
+    .hud-vis-btn {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: rgba(10, 9, 5, 0.78); border: 1.5px solid rgba(245, 230, 168, 0.42);
+      color: #f5e6a8; cursor: pointer; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent; white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+    .hud-vis-btn.is-hidden-state {
+      background: rgba(40, 20, 15, 0.75); border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+
+    @media (max-width: 767px) {
+      .touch-zone { bottom: 14px; }
+      #joystick-base { left: 14px; width: 118px; height: 118px; }
+      #joystick-knob { width: 48px; height: 48px; }
+      #action-buttons { right: 12px; gap: 7px; }
+      .touch-btn { padding: 10px 11px; font-size: 13px; min-width: 82px; border-radius: 12px; }
+      #hud-visibility-dock { top: 8px; }
+      .hud-vis-btn { padding: 5px 9px; font-size: 11px; }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .touch-zone { bottom: 10px; }
+      #joystick-base { left: 14px; width: 110px; height: 110px; }
+      #joystick-knob { width: 44px; height: 44px; }
+      #action-buttons { right: 12px; gap: 6px; }
+      .touch-btn { padding: 8px 10px; font-size: 12px; min-width: 78px; border-radius: 11px; }
+    }
+
     @keyframes recBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
     .rec-dot { animation: recBlink 1.2s infinite; }
   </style>
@@ -120,72 +154,82 @@
   <div id="crosshair" class="hidden"></div>
 
   <!-- HUD -->
-  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20 p-3 sm:p-5 flex flex-col justify-between">
-    <div class="flex items-start justify-between gap-3" dir="ltr">
-      <div class="bg-black/65 border border-yellow-200/25 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono">
-        <div class="flex items-center gap-2 text-red-400 font-bold">
-          <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block rec-dot"></span>
-          <span>REC</span>
-          <span id="hud-timer" class="text-yellow-100 ml-1">00:00</span> | <span id="hud-countdown" class="text-amber-300">06:00</span>
-        </div>
-        <div id="hud-level-label" class="text-yellow-200/75 text-[11px] mt-0.5">CAM-04 // STAGE 1</div>
-      </div>
+  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20 p-2 sm:p-4 flex flex-col justify-between">
+    <!-- Independent Always-Accessible HUD Visibility Toggles -->
+    <div id="hud-visibility-dock">
+      <button id="btn-toggle-topbar" type="button" class="hud-vis-btn">👁️ إخفاء الشريط</button>
+      <button id="btn-toggle-missions" type="button" class="hud-vis-btn">📋 إخفاء المهام</button>
+    </div>
 
-      <div class="flex flex-col items-end gap-2 pointer-events-auto" dir="rtl">
-        <div class="flex items-center gap-2 flex-wrap justify-end">
-          <div id="hud-monster-warn" class="hidden bg-red-900/85 border border-red-400 text-red-100 rounded-xl px-3 py-1.5 text-xs font-bold animate-pulse">
-            ⚠️ الكيان قريب!
+    <div class="flex items-start justify-between gap-2 pt-8 sm:pt-7" dir="ltr">
+      <div id="hud-top-bar" class="flex items-start justify-between gap-2 w-full">
+        <div class="bg-black/65 border border-yellow-200/25 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-sm font-mono shrink-0">
+          <div class="flex items-center gap-1.5 text-red-400 font-bold">
+            <span class="w-2 h-2 rounded-full bg-red-500 inline-block rec-dot"></span>
+            <span>REC</span>
+            <span id="hud-timer" class="text-yellow-100 ml-1">00:00</span> | <span id="hud-countdown" class="text-amber-300">06:00</span>
           </div>
-          <button id="btn-hud-inv" type="button" class="bg-black/70 hover:bg-black/90 border border-amber-300/40 rounded-xl px-3 py-2 text-xs font-bold transition">🎒 الحقيبة (0/6)</button>
-          <button id="btn-cam" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-3 py-2 text-xs font-bold transition">📷 شخص أول</button>
-          <button id="btn-toggle-touch" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-3 py-2 text-xs font-bold transition">🎮 لمس</button>
-          <button id="btn-mute" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-3 py-2 text-xs sm:text-sm transition">🔊</button>
-          <button id="btn-pause" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-3 py-2 text-xs sm:text-sm transition">⏸️</button>
+          <div id="hud-level-label" class="text-yellow-200/75 text-[10px] sm:text-[11px] mt-0.5">CAM-04 // STAGE 1</div>
         </div>
 
-        <!-- Mission Checklist -->
-        <div class="bg-black/70 border border-yellow-300/30 rounded-xl px-3.5 py-2 text-xs space-y-1 text-right max-w-[230px]">
-          <div class="font-bold text-yellow-300">📋 المهام واللغز:</div>
-          <div><span id="hud-wall-label">🔧 لوحات الجدران:</span> <span id="hud-wall-tasks" class="font-bold text-amber-300">0 / 3</span></div>
-          <div id="hud-puzzle-clue" class="hidden text-[11px] text-sky-300 font-bold"></div>
-          <div><span id="hud-obj-label">⚡ المنصهرات:</span> <span id="hud-fuses" class="font-bold text-yellow-300">0 / 4</span></div>
-          <div>📄 الوثائق: <span id="hud-docs-count" class="font-bold text-cyan-300">0 / 2</span></div>
-          <div id="task-exit-row" class="text-stone-400">🚪 باب الخروج: مقفل</div>
+        <div class="flex flex-col items-end gap-2 pointer-events-auto" dir="rtl">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+            <div id="hud-monster-warn" class="hidden bg-red-900/85 border border-red-400 text-red-100 rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-bold animate-pulse">
+              ⚠️ الكيان قريب!
+            </div>
+            <button id="btn-hud-inv" type="button" class="bg-black/70 hover:bg-black/90 border border-amber-300/40 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-bold transition" style="touch-action:manipulation;">🎒 الحقيبة (0/6)</button>
+            <button id="btn-cam" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-bold transition" style="touch-action:manipulation;">📷 شخص أول</button>
+            <button id="btn-toggle-touch" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-bold transition" style="touch-action:manipulation;">🎮 لمس</button>
+            <button id="btn-mute" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm transition" style="touch-action:manipulation;">🔊</button>
+            <button id="btn-pause" type="button" class="bg-black/70 hover:bg-black/90 border border-yellow-200/35 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm transition" style="touch-action:manipulation;">⏸️</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Downed Bleedout Banner -->
-    <div id="downed-banner" class="hidden self-center bg-red-950/90 border-2 border-red-500 rounded-2xl px-5 py-3 text-center shadow-2xl animate-pulse">
-      <div class="text-sm font-extrabold text-red-200">🆘 أمسك بك الكيان! انتظر إنقاذ فريقك</div>
-      <div class="text-xs text-red-300 mt-1">الوقت المتبقي للإنقاذ: <span id="downed-timer" class="font-mono font-bold text-yellow-300">25s</span></div>
+    <!-- Mission Checklist (Positioned at Top-Right below bar, never center of screen) -->
+    <div class="flex justify-end w-full pointer-events-none" dir="rtl">
+      <div id="hud-missions-card" class="bg-black/70 border border-yellow-300/30 rounded-xl px-3 py-2 text-[11px] sm:text-xs space-y-1 text-right max-w-[215px] sm:max-w-[235px] mt-1">
+        <div class="font-bold text-yellow-300">📋 المهام واللغز:</div>
+        <div><span id="hud-wall-label">🔧 لوحات الجدران:</span> <span id="hud-wall-tasks" class="font-bold text-amber-300">0 / 3</span></div>
+        <div id="hud-puzzle-clue" class="hidden text-[11px] text-sky-300 font-bold"></div>
+        <div><span id="hud-obj-label">⚡ المنصهرات:</span> <span id="hud-fuses" class="font-bold text-yellow-300">0 / 4</span></div>
+        <div>📄 الوثائق: <span id="hud-docs-count" class="font-bold text-cyan-300">0 / 2</span></div>
+        <div id="task-exit-row" class="text-stone-400">🚪 باب الخروج: مقفل</div>
+      </div>
     </div>
 
-    <!-- Center Toast & Wall Task Interact -->
-    <div class="self-center flex flex-col items-center gap-2">
-      
+    <div class="flex-1"></div>
+
+    <!-- Lower-Screen Action Prompts & Status (Keeps center of screen clean!) -->
+    <div class="self-center flex flex-col items-center gap-1.5 mb-2 w-full max-w-md px-2">
+      <div id="downed-banner" class="hidden self-center bg-red-950/90 border-2 border-red-500 rounded-2xl px-4 py-2 text-center shadow-2xl animate-pulse">
+        <div class="text-xs sm:text-sm font-extrabold text-red-200">🆘 أمسك بك الكيان! انتظر إنقاذ فريقك</div>
+        <div class="text-[11px] text-red-300 mt-0.5">الوقت المتبقي للإنقاذ: <span id="downed-timer" class="font-mono font-bold text-yellow-300">25s</span></div>
+      </div>
+
       <div id="door-action-bar" class="hidden pointer-events-auto">
-        <button id="btn-door-open-interact" type="button" class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-black font-extrabold text-base shadow-xl border-2 border-yellow-200" style="touch-action:manipulation;">🚪 OPEN / INTERACT</button>
+        <button id="btn-door-open-interact" type="button" class="px-5 py-2.5 sm:px-6 sm:py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-black font-extrabold text-sm sm:text-base shadow-xl border-2 border-yellow-200" style="touch-action:manipulation;">🚪 OPEN / INTERACT</button>
       </div>
       <div id="hide-action-bar" class="hidden pointer-events-auto flex items-center gap-2">
-        <button id="btn-hide-crack" type="button" class="px-6 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white font-extrabold text-base shadow-xl border-2 border-indigo-300">🕳️ اختباء داخل الجدار (HIDE)</button>
-        <button id="btn-exit-crack" type="button" class="hidden px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-black font-extrabold text-base shadow-xl border-2 border-emerald-200">🚪 خروج من الشق (EXIT)</button>
+        <button id="btn-hide-crack" type="button" class="px-4 py-2 sm:px-6 sm:py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white font-extrabold text-xs sm:text-base shadow-xl border-2 border-indigo-300" style="touch-action:manipulation;">🕳️ اختباء داخل الجدار (HIDE)</button>
+        <button id="btn-exit-crack" type="button" class="hidden px-4 py-2 sm:px-6 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-black font-extrabold text-xs sm:text-base shadow-xl border-2 border-emerald-200" style="touch-action:manipulation;">🚪 خروج من الشق (EXIT)</button>
       </div>
 
-      <div id="world-prompt-bar" class="hidden bg-black/85 border border-cyan-400/60 text-cyan-100 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg"></div>
-      <div id="hud-toast" class="bg-black/85 border border-yellow-400/50 text-yellow-100 px-4 py-2 rounded-full text-xs sm:text-sm font-medium opacity-0 transition-opacity duration-300"></div>
-      <div id="interact-prompt" class="hidden pointer-events-auto bg-black/85 border-2 border-amber-400/80 rounded-2xl px-4 py-3 text-center shadow-xl">
-        <div id="interact-prompt-title" class="text-xs font-bold text-amber-200 mb-2">اقتربت من لوحة الجدار — اضغط مطولاً للإصلاح</div>
-        <div class="w-48 h-2.5 bg-stone-800 rounded-full overflow-hidden mx-auto mb-2.5">
+      <div id="world-prompt-bar" class="hidden bg-black/85 border border-cyan-400/60 text-cyan-100 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold shadow-lg text-center"></div>
+      <div id="hud-toast" class="bg-black/85 border border-yellow-400/50 text-yellow-100 px-3.5 py-1.5 rounded-full text-[11px] sm:text-sm font-medium opacity-0 transition-opacity duration-300 text-center"></div>
+      <div id="interact-prompt" class="hidden pointer-events-auto bg-black/85 border-2 border-amber-400/80 rounded-2xl px-4 py-2.5 text-center shadow-xl">
+        <div id="interact-prompt-title" class="text-[11px] sm:text-xs font-bold text-amber-200 mb-1.5">اقتربت من لوحة الجدار — اضغط مطولاً للإصلاح</div>
+        <div class="w-44 h-2 bg-stone-800 rounded-full overflow-hidden mx-auto mb-2">
           <div id="interact-bar" class="h-full bg-amber-400 transition-all duration-75" style="width:0%"></div>
         </div>
-        <button id="btn-interact-hold" type="button" class="px-5 py-2 rounded-xl bg-amber-400 active:bg-amber-300 text-black text-sm font-extrabold">🔧 اضغط مطولاً للإصلاح (G)</button>
+        <button id="btn-interact-hold" type="button" class="px-4 py-1.5 rounded-xl bg-amber-400 active:bg-amber-300 text-black text-xs sm:text-sm font-extrabold" style="touch-action:manipulation;">🔧 اضغط مطولاً للإصلاح (G)</button>
       </div>
     </div>
 
     <!-- Bottom Bars -->
     <div class="flex justify-center w-full mb-1 pointer-events-none">
-      <div class="flex items-end justify-between gap-4 max-w-sm w-full bg-black/60 border border-yellow-200/20 rounded-xl px-3.5 py-2">
+      <div class="flex items-end justify-between gap-3 max-w-[230px] sm:max-w-sm w-full bg-black/60 border border-yellow-200/20 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2">
         <div class="flex-1">
           <div class="flex justify-between text-[11px] text-yellow-100/80 mb-1"><span>اللياقة</span><span id="hud-stamina-pct">100%</span></div>
           <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden"><div id="hud-stamina-bar" class="h-full bg-emerald-400" style="width:100%"></div></div>
@@ -5202,9 +5246,58 @@
     document.getElementById('btn-customize-controls').addEventListener('click', () => openControlCustomizer('screen-pause'));
     document.getElementById('btn-start-customize').addEventListener('click', () => openControlCustomizer('screen-start'));
 
-    window.addEventListener('resize', () => {
-      applyControlSettings(isCustomizingControls ? draftControlSettings : savedControlSettings);
+    const HUD_PREFS_KEY = 'backrooms_hud_prefs_v1';
+    function loadHudPrefs() {
+      try {
+        const raw = localStorage.getItem(HUD_PREFS_KEY);
+        if (!raw) return { showMissions: true, showTopBar: true };
+        const p = JSON.parse(raw);
+        return {
+          showMissions: p.showMissions !== false,
+          showTopBar: p.showTopBar !== false
+        };
+      } catch (_) {
+        return { showMissions: true, showTopBar: true };
+      }
+    }
+    let hudPrefs = loadHudPrefs();
+    function saveHudPrefs() {
+      try { localStorage.setItem(HUD_PREFS_KEY, JSON.stringify(hudPrefs)); } catch (_) {}
+    }
+    function applyHudPrefs() {
+      const topBar = document.getElementById('hud-top-bar');
+      const missionsCard = document.getElementById('hud-missions-card');
+      const btnTop = document.getElementById('btn-toggle-topbar');
+      const btnMis = document.getElementById('btn-toggle-missions');
+      if (topBar) topBar.classList.toggle('hidden', !hudPrefs.showTopBar);
+      if (missionsCard) missionsCard.classList.toggle('hidden', !hudPrefs.showMissions);
+      if (btnTop) {
+        btnTop.textContent = hudPrefs.showTopBar ? '👁️ إخفاء الشريط' : '👁️ إظهار الشريط';
+        btnTop.classList.toggle('is-hidden-state', !hudPrefs.showTopBar);
+      }
+      if (btnMis) {
+        btnMis.textContent = hudPrefs.showMissions ? '📋 إخفاء المهام' : '📋 إظهار المهام';
+        btnMis.classList.toggle('is-hidden-state', !hudPrefs.showMissions);
+      }
+    }
+    bindMultiTouchTap(document.getElementById('btn-toggle-topbar'), () => {
+      hudPrefs.showTopBar = !hudPrefs.showTopBar;
+      saveHudPrefs();
+      applyHudPrefs();
     });
+    bindMultiTouchTap(document.getElementById('btn-toggle-missions'), () => {
+      hudPrefs.showMissions = !hudPrefs.showMissions;
+      saveHudPrefs();
+      applyHudPrefs();
+    });
+    applyHudPrefs();
+
+    const handleViewportAdapt = () => {
+      applyControlSettings(isCustomizingControls ? draftControlSettings : savedControlSettings);
+      applyHudPrefs();
+    };
+    window.addEventListener('resize', handleViewportAdapt);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportAdapt, 120));
     applyControlSettings(savedControlSettings);
 
     function initAppOnReady() {
