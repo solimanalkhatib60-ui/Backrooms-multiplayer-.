@@ -64,11 +64,29 @@ function broadcastPlayers(party) {
   io.to(party.code).emit('players_update', serializePlayers(party));
 }
 
+function resetCurrentLevelMissions(party) {
+  party.seed = Math.floor(Math.random() * 1000000) + 1;
+  party.collectedIds.clear();
+  party.fixedTasks.clear();
+  party.valveStep = 0;
+  party.keypadSolved = false;
+  party.simonSolved = false;
+  party.doors = {};
+  party.pickedLootIds.clear();
+  party.docsCollected = 0;
+  party.sharedKeys.clear();
+  party.switches = {};
+  party.entity = null;
+}
+
 function checkTeamWipe(party) {
-  const connectedAliveOrDowned = Array.from(party.players.values()).filter((p) => p.connected && p.status === 'alive');
-  if (connectedAliveOrDowned.length === 0 && party.started) {
-    party.started = false;
-    io.to(party.code).emit('team_wiped');
+  const connectedAlive = Array.from(party.players.values()).filter((p) => p.connected && (p.status === 'alive' || p.status === 'downed'));
+  if (connectedAlive.length === 0 && party.started) {
+    resetCurrentLevelMissions(party);
+    io.to(party.code).emit('team_wiped', {
+      level: party.level,
+      seed: party.seed
+    });
   }
 }
 
