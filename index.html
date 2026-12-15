@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -550,7 +551,7 @@
     let animFrameId = null, gameState = 'start', difficulty = 'normal', currentLevel = 0, startLevelChoice = 0, cameraMode = 0;
     let grid = [], wallBoxes = [], collectibles = [], wallTasks = [], almondWaters = [], exitDoor = null, entity = null, playerAvatar = null;
 
-    const player = { x: 0, y: 1.65, z: 0, yaw: 0, pitch: 0, radius: 0.5, stamina: 100, battery: 100, flashlightOn: true, collected: 0, fixedTasks: 0, bobTimer: 0, stepTimer: 0 };
+    const player = { x: 0, y: 1.65, z: 0, yaw: 0, pitch: 0, radius: 0.5, hp: 100, stamina: 100, battery: 100, flashlightOn: true, collected: 0, fixedTasks: 0, bobTimer: 0, stepTimer: 0 };
     let elapsedSeconds = 0, lastTime = 0, interactProgress = 0, touchInteracting = false, showTouchUI = false;
     let mapSeed = null, rngState = 1;
     function setMapSeed(s) { mapSeed = s; rngState = (s >>> 0) || 1; }
@@ -1569,7 +1570,7 @@
         player.battery = Math.min(100, player.battery + 65);
         inventory.splice(idx, 1); showToast('🔋 تم شحن الكشاف +65%!');
       } else if (item.type === 'medkit') {
-        player.stamina = 100; dangerVignette.style.opacity = 0;
+        player.stamina = 100; player.hp = 100; dangerVignette.style.opacity = 0;
         inventory.splice(idx, 1); showToast('🩹 تم استخدام الإسعافات واستعادة اللياقة!');
       } else if (item.type === 'repair_kit') {
         const wt = wallTasks.find(t => !t.fixed && Math.hypot(player.x - t.x, player.z - t.z) < 3.0);
@@ -2901,7 +2902,7 @@
 
       const startPos = gridToWorld(2, 2);
       player.x = startPos.x; player.z = startPos.z; player.y = 1.65; player.yaw = 0; player.pitch = 0;
-      player.stamina = 100; player.battery = 100; player.flashlightOn = true; player.collected = 0; player.fixedTasks = 0;
+      player.hp = 100; player.stamina = 100; player.battery = 100; player.flashlightOn = true; player.collected = 0; player.fixedTasks = 0;
 
       playerAvatar = createPlayerAvatar();
       playerAvatar.visible = cameraMode !== 0;
@@ -2988,7 +2989,7 @@
         extra: builtMon.extra, lvl, x: entPos.x, z: entPos.z,
         targetX: entPos.x, targetZ: entPos.z,
         speed: cfg.entSpeed + (difficulty === 'hard' ? 0.75 : 0),
-        aiState: 'patrol', stateTimer: 2, attackTimer: 0, stepTimer: 0, wasChasing: false
+        aiState: 'patrol', stateTimer: 2, attackTimer: 0, attackCooldown: 0, biteAnimTimer: 0, catchPauseTimer: 0, stepTimer: 0, wasChasing: false
       };
       document.getElementById('hud-level-label').textContent = `CAM-04 // STAGE ${lvl + 1} (LVL ${lvl})`;
       document.getElementById('hud-obj-label').textContent = cfg.itemLabel;
@@ -3066,39 +3067,138 @@
       }
     }
 
-    function updateEntity(dt, timeNow) {
+    function startLocalCinematicCatch() {
+      if (!entity || entity.catchingPlayer || playerStatus !== 'alive' || hidePhase !== 'none') return;
+      entity.catchingPlayer = true;
+      entity.attackTimer = 4.2;
+      entity.impact1 = false; entity.impact2 = false; entity.impact3 = false; entity.poolSpawned = false;
+      entity.catchCamAngle = findClearCinematicAngle((player.x + entity.x) * 0.5, (player.z + entity.z) * 0.5, Math.atan2(player.x - entity.x, player.z - entity.z));
+      if (scene && !catchLight) { catchLight = new THREE.PointLight(0xffe4e6, 2.8, 12); scene.add(catchLight); }
+      entity.catchYaw = Math.atan2(player.x - entity.x, player.z - entity.z);
+      entity.startMX = entity.x; entity.startMZ = entity.z;
+      entity.startPX = player.x; entity.startPZ = player.z;
+      entity.catchAnchorX = player.x;
+      entity.catchAnchorZ = player.z;
+      hud.classList.add('hidden');
+      crosshair.classList.add('hidden');
+      playCinematicDeathAudio(entity.lvl);
+    }
+
+    function finishLocalCinematicCatch() {
+      entity.catchingPlayer = false;
+      if (catchLight && scene) { scene.remove(catchLight); catchLight = null; }
+      const aliveTeammates = Array.from(remotePlayers.values()).filter(r => r.status === 'alive').length;
+      if (serverConnected && currentPartyCode && aliveTeammates > 0) {
+        playerStatus = 'downed'; downedRemaining = 25;
+        hud.classList.remove('hidden');
+        if (playerAvatar) { playerAvatar.rotation.set(0, 0, 0); playerAvatar.visible = cameraMode !== 0; }
+        document.getElementById('downed-banner').classList.remove('hidden');
+        if (socket) socket.emit('player_downed');
+        showToast('🆘 سقطت! يستطيع فريقك إنقاذك خلال 25 ثانية!');
+      } else {
+        if (serverConnected && socket && currentPartyCode) socket.emit('player_died');
+        playDeathScreenMusic();
+        triggerGameOver();
+      }
+    }
+
+    function applyLocalMonsterHit(dmg, lvl) {
+      if (playerStatus !== 'alive' || hidePhase !== 'none') return;
+      player.hp = Math.max(0, player.hp - dmg);
+      dangerVignette.style.opacity = 0.95;
+      cameraShake = Math.max(cameraShake, 0.085);
+      playSpatialMonsterAudio('detect', entity.x, entity.z);
+      playTone(lvl === 1 ? 190 : 120, 0.18, 'sawtooth', 0.18);
+      if (player.hp <= 0) {
+        startLocalCinematicCatch();
+      } else {
+        showToast(`🩸 ${lvl === 1 ? 'عضّك الزاحف!' : 'هاجمك الوحش!'} الصحة: ${player.hp}%`);
+      }
+    }
+
+    function animateMonsterAttackPose(timeNow) {
+      if (!entity || !entity.biteAnimTimer || entity.biteAnimTimer <= 0) return;
+      const t = Math.sin((entity.biteAnimTimer / 0.48) * Math.PI);
+      if (entity.lvl === 1) {
+        entity.mesh.position.y = t * 0.32;
+        entity.mesh.rotation.x = -0.22 * t;
+        if (entity.head) entity.head.rotation.x = 0.42 * t;
+        if (entity.jaw) entity.jaw.rotation.x = 0.98 * t;
+        entity.armL.rotation.x = -1.65 * t;
+        entity.armR.rotation.x = -1.65 * t;
+      } else {
+        entity.mesh.position.y = t * 0.14;
+        if (entity.head) entity.head.rotation.x = 0.25 * t;
+        if (entity.jaw) entity.jaw.rotation.x = 0.88 * t;
+        entity.armL.rotation.x = -1.85 * t;
+        entity.armR.rotation.x = -1.85 * t;
+      }
+    }
+
+    function updateRemoteEntityVisuals(dt, timeNow) {
       if (!entity || gameState !== 'playing') return;
+      if (entity.biteAnimTimer > 0) entity.biteAnimTimer = Math.max(0, entity.biteAnimTimer - dt);
       if (entity.catchingPlayer && entity.attackTimer > 0) {
         updateCinematicCatch(dt, timeNow);
-        if (entity.attackTimer <= 0) {
-          entity.catchingPlayer = false;
-          if (catchLight && scene) { scene.remove(catchLight); catchLight = null; }
-          const aliveTeammates = Array.from(remotePlayers.values()).filter(r => r.status === 'alive').length;
-          if (serverConnected && currentPartyCode && aliveTeammates > 0) {
-            playerStatus = 'downed'; downedRemaining = 25;
-            hud.classList.remove('hidden');
-            if (playerAvatar) { playerAvatar.rotation.set(0, 0, 0); playerAvatar.visible = cameraMode !== 0; }
-            document.getElementById('downed-banner').classList.remove('hidden');
-            if (socket) socket.emit('player_downed');
-            showToast('🆘 سقطت! يستطيع فريقك إنقاذك خلال 25 ثانية!');
-          } else {
-            if (serverConnected && socket && currentPartyCode) socket.emit('player_died');
-            playDeathScreenMusic();
-            triggerGameOver();
-          }
-        }
+        if (entity.attackTimer <= 0) finishLocalCinematicCatch();
+        return;
+      }
+      const isChasing = entity.aiState === 'chase';
+      const freq = isChasing ? (entity.lvl === 1 ? 18 : 11) : 5.5;
+      const bobAmp = isChasing ? 0.075 : 0.035;
+      entity.mesh.position.set(entity.x, Math.abs(Math.sin(timeNow * freq)) * bobAmp, entity.z);
+      entity.mesh.rotation.x = 0;
+      if (entity.head) {
+        entity.head.rotation.z = isChasing ? Math.sin(timeNow * 22) * 0.22 : Math.sin(timeNow * 2.2) * 0.07;
+        entity.head.rotation.x = isChasing ? -0.14 : 0.04;
+      }
+      if (entity.jaw) {
+        entity.jaw.rotation.x = isChasing ? (0.35 + Math.abs(Math.sin(timeNow * 9)) * 0.45) : (0.08 + Math.sin(timeNow * 2) * 0.05);
+      }
+      const sw = Math.sin(timeNow * freq) * (isChasing ? 0.65 : 0.35);
+      entity.armL.rotation.x = isChasing && entity.lvl !== 1 ? (-0.95 + sw * 0.6) : sw;
+      entity.armR.rotation.x = isChasing && entity.lvl !== 1 ? (-0.95 - sw * 0.6) : -sw;
+      if (entity.legL) entity.legL.rotation.x = -sw * 0.85;
+      if (entity.legR) entity.legR.rotation.x = sw * 0.85;
+      animateMonsterAttackPose(timeNow);
+
+      const distToPlayer = Math.hypot(player.x - entity.x, player.z - entity.z);
+      const danger = Math.max(0, Math.min(1, 1 - (distToPlayer - 1.5) / 13));
+      dangerVignette.style.opacity = danger * 0.88;
+      staticNoise.style.opacity = danger * 0.52;
+      monsterWarn.classList.toggle('hidden', distToPlayer > 11);
+      if (staticGain && !isMuted) staticGain.gain.value = danger * 0.085;
+      if (danger > 0.25) {
+        heartbeatTimer -= dt;
+        if (heartbeatTimer <= 0) { playHeartbeat(danger); heartbeatTimer = Math.max(0.38, 1.0 - danger * 0.6); }
+      }
+    }
+
+    function updateEntity(dt, timeNow) {
+      if (!entity || gameState !== 'playing') return;
+      if (entity.attackCooldown > 0) entity.attackCooldown = Math.max(0, entity.attackCooldown - dt);
+      if (entity.biteAnimTimer > 0) entity.biteAnimTimer = Math.max(0, entity.biteAnimTimer - dt);
+      if (entity.catchPauseTimer > 0) entity.catchPauseTimer = Math.max(0, entity.catchPauseTimer - dt);
+      if (entity.catchingPlayer && entity.attackTimer > 0) {
+        updateCinematicCatch(dt, timeNow);
+        if (entity.attackTimer <= 0) finishLocalCinematicCatch();
         return;
       }
       const distToPlayer = Math.hypot(player.x - entity.x, player.z - entity.z);
       const baseRange = (difficulty === 'hard' ? 18 : 14) + currentLevel * 1.5;
       const chaseRange = baseRange + playerNoise * 6.5 + (player.flashlightOn ? 2.5 : 0);
 
-      let bestTarget = (playerStatus === 'alive' && hidePhase === 'none') ? { x: player.x, z: player.z, score: distToPlayer - playerNoise * 6.0, dist: distToPlayer } : null;
-      for (const rp of remotePlayers.values()) {
+      const myId = (typeof socket !== 'undefined' && socket && socket.id) ? socket.id : 'local';
+      let bestTarget = (playerStatus === 'alive' && hidePhase === 'none')
+        ? { id: myId, isLocal: true, x: player.x, z: player.z, score: distToPlayer - playerNoise * 6.0, dist: distToPlayer }
+        : null;
+      for (const [rid, rp] of remotePlayers.entries()) {
         if (rp.status !== 'alive') continue;
         const rDist = Math.hypot(rp.tx - entity.x, rp.tz - entity.z);
         const rScore = rDist - (rp.noise || 0) * 6.0;
-        if (!bestTarget || rScore < bestTarget.score) bestTarget = { x: rp.tx, z: rp.tz, score: rScore, dist: rDist };
+        if (!bestTarget || rScore < bestTarget.score) {
+          bestTarget = { id: rid, isLocal: false, rp, x: rp.tx, z: rp.tz, score: rScore, dist: rDist };
+        }
       }
 
       const seesTarget = bestTarget && bestTarget.dist < chaseRange;
@@ -3158,7 +3258,7 @@
 
       if (tLen > 0.05) {
         entity.mesh.rotation.y = Math.atan2(tx, tz);
-        if (!isObserving && entity.attackTimer <= 0) {
+        if (!isObserving && entity.attackTimer <= 0 && entity.catchPauseTimer <= 0) {
           let spdMult = isChasing ? 1.18 : 0.72;
           if (entity.lvl === 2 && !isChasing) spdMult = 0.55; // Brute slow patrol, fast charge
           if (entity.lvl === 1 && isChasing) spdMult = 1.28;  // Crawler fast scuttle
@@ -3188,6 +3288,7 @@
         if (entity.legL) entity.legL.rotation.x = -sw * 0.85;
         if (entity.legR) entity.legR.rotation.x = sw * 0.85;
       }
+      animateMonsterAttackPose(timeNow);
       if (entity.lvl === 3 && entity.extra) {
         entity.extra.forEach((tr, i) => { tr.rotation.y += dt * (1.8 + i * 0.7); });
       } else if (entity.lvl === 0 && entity.extra[0]) {
@@ -3228,38 +3329,27 @@
         heartbeatTimer -= dt;
         if (heartbeatTimer <= 0) { playHeartbeat(danger); heartbeatTimer = Math.max(0.38, 1.0 - danger * 0.6); }
       }
-        if (hidePhase === 'none' && distToPlayer < 1.38 && playerStatus === 'alive' && entity.attackTimer <= 0 && !entity.catchingPlayer) {
-          entity.catchingPlayer = true;
-          entity.attackTimer = 4.2;
-          entity.impact1 = false; entity.impact2 = false; entity.impact3 = false; entity.poolSpawned = false;
-          entity.catchCamAngle = findClearCinematicAngle((player.x + entity.x) * 0.5, (player.z + entity.z) * 0.5, Math.atan2(player.x - entity.x, player.z - entity.z));
-          if (scene && !catchLight) { catchLight = new THREE.PointLight(0xffe4e6, 2.8, 12); scene.add(catchLight); }
-          entity.catchYaw = Math.atan2(player.x - entity.x, player.z - entity.z);
-          entity.startMX = entity.x; entity.startMZ = entity.z;
-          entity.startPX = player.x; entity.startPZ = player.z;
-          entity.catchAnchorX = player.x;
-          entity.catchAnchorZ = player.z;
-          hud.classList.add('hidden');
-          crosshair.classList.add('hidden');
-          playCinematicDeathAudio(entity.lvl);
+        const attackRange = (entity.lvl === 1) ? 1.75 : 1.6;
+        if (bestTarget && bestTarget.dist <= attackRange && entity.attackCooldown <= 0 && entity.catchPauseTimer <= 0 && !entity.catchingPlayer) {
+          entity.attackCooldown = (entity.lvl === 1) ? 1.25 : 1.45;
+          entity.biteAnimTimer = 0.48;
+          const dmg = (entity.lvl === 2) ? 60 : 50;
+          if (typeof serverConnected !== 'undefined' && serverConnected && socket && currentPartyCode) {
+            socket.emit('monster_attack_player', {
+              targetId: bestTarget.id,
+              lvl: entity.lvl,
+              damage: dmg,
+              ex: entity.x,
+              ez: entity.z
+            });
+          } else if (bestTarget.isLocal) {
+            applyLocalMonsterHit(dmg, entity.lvl);
+          }
         }
         if (entity.catchingPlayer && entity.attackTimer > 0) {
           updateCinematicCatch(dt, timeNow);
           if (entity.attackTimer <= 0 && playerStatus === 'alive') {
-            entity.catchingPlayer = false;
-            const aliveTeammates = Array.from(remotePlayers.values()).filter(r => r.status === 'alive').length;
-            if (serverConnected && currentPartyCode && aliveTeammates > 0) {
-              playerStatus = 'downed'; downedRemaining = 25;
-              hud.classList.remove('hidden');
-              if (playerAvatar) { playerAvatar.rotation.set(0, 0, 0); playerAvatar.visible = cameraMode !== 0; }
-              document.getElementById('downed-banner').classList.remove('hidden');
-              if (socket) socket.emit('player_downed');
-              showToast('🆘 سقطت! يستطيع فريقك إنقاذك خلال 25 ثانية!');
-            } else {
-              if (serverConnected && socket && currentPartyCode) socket.emit('player_died');
-              playDeathScreenMusic();
-              triggerGameOver();
-            }
+            finishLocalCinematicCatch();
           }
         }
     }
@@ -4018,7 +4108,7 @@
         if (now - lastNetSend > 55) {
           lastNetSend = now;
           socket.emit('player_move', { x: player.x, y: player.y, z: player.z, yaw: player.yaw, flashlightOn: player.flashlightOn, sprinting: isSprinting, noise: playerNoise });
-          if (isHost && entity) socket.emit('entity_sync', { x: entity.x, z: entity.z, ry: entity.mesh.rotation.y });
+          if (isHost && entity) socket.emit('entity_sync', { x: entity.x, z: entity.z, ry: entity.mesh.rotation.y, aiState: entity.aiState });
         }
         for (const rp of remotePlayers.values()) {
           if (rp.status === 'dead') continue;
@@ -4037,7 +4127,7 @@
         }
       }
       updateExplorationTick(dt);
-      if (!serverConnected || !currentPartyCode || isHost) updateEntity(dt, timeSec);
+      if (!serverConnected || !currentPartyCode || isHost) updateEntity(dt, timeSec); else updateRemoteEntityVisuals(dt, timeSec);
       updateHUD();
       renderer.render(scene, camera);
     }
@@ -4354,13 +4444,37 @@
       socket.on('entity_moved', (e) => {
         if (!isHost && entity) {
           entity.x = e.x; entity.z = e.z;
-          entity.mesh.position.set(e.x, entity.mesh.position.y, e.z);
-          entity.mesh.rotation.y = e.ry;
+          if (e.aiState) entity.aiState = e.aiState;
+          if (!entity.catchingPlayer) {
+            entity.mesh.position.set(e.x, entity.mesh.position.y, e.z);
+            entity.mesh.rotation.y = e.ry;
+          }
+        }
+      });
+      socket.on('monster_attack_result', ({ targetId, targetName, hp, damage, lethal, lvl }) => {
+        if (!entity || gameState !== 'playing') return;
+        entity.biteAnimTimer = 0.48;
+        playSpatialMonsterAudio('detect', entity.x, entity.z);
+        if (socket && targetId === socket.id) {
+          player.hp = typeof hp === 'number' ? hp : Math.max(0, player.hp - (damage || 50));
+          dangerVignette.style.opacity = 0.95;
+          cameraShake = Math.max(cameraShake, 0.085);
+          playTone(lvl === 1 ? 190 : 120, 0.18, 'sawtooth', 0.18);
+          if (lethal) {
+            startLocalCinematicCatch();
+          } else {
+            showToast(`🩸 ${lvl === 1 ? 'عضّك الزاحف!' : 'هاجمك الوحش!'} الصحة: ${player.hp}%`);
+          }
+        } else {
+          const rp = remotePlayers.get(targetId);
+          if (rp && rp.mesh) spawnBodyPartBlood(rp.mesh, 14, 1.0, 0.9);
+          if (isHost && lethal) entity.catchPauseTimer = 2.0;
+          showToast(lethal ? `💀 الوحش أمسك بـ ${targetName}!` : `🩸 الوحش هاجم ${targetName} (${hp}%)`);
         }
       });
       socket.on('player_status_changed', ({ id, name, status }) => {
         if (socket && id === socket.id && status === 'alive') {
-          playerStatus = 'alive'; downedRemaining = 0;
+          playerStatus = 'alive'; downedRemaining = 0; player.hp = 100;
           document.getElementById('downed-banner').classList.add('hidden');
           showToast('💚 تم إنقاذك! واصل الهرب!');
         } else if (status === 'downed') showToast(`🆘 ${name} سقط ويحتاج للإنقاذ!`);
@@ -5109,3 +5223,4 @@
   </script>
 </body>
 </html>
+```
