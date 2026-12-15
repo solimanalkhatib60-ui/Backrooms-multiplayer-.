@@ -93,6 +93,8 @@ io.on('connection', (socket) => {
       simonSolved: false,
       doors: {},
       pickedLootIds: new Set(),
+      docsCollected: 0,
+      sharedKeys: new Set(),
       switches: {},
       entity: null,
       players: new Map()
@@ -187,6 +189,8 @@ io.on('connection', (socket) => {
       simonSolved: party.simonSolved,
       doors: party.doors,
       pickedLootIds: Array.from(party.pickedLootIds),
+      docsCollected: party.docsCollected || 0,
+      sharedKeys: Array.from(party.sharedKeys || []),
       switches: party.switches,
       players: serializePlayers(party)
     });
@@ -207,6 +211,8 @@ io.on('connection', (socket) => {
     party.simonSolved = false;
     party.doors = {};
     party.pickedLootIds.clear();
+    party.docsCollected = 0;
+    party.sharedKeys.clear();
     party.switches = {};
     party.entity = null;
     party.started = true;
@@ -225,10 +231,7 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('advance_level', ({ nextLevel }) => {
-    if (!currentCode) return;
-    const party = parties.get(currentCode);
-    if (!party || party.hostId !== socket.id) return;
+  function advancePartyToLevel(party, nextLevel) {
     party.level = Number(nextLevel) || 0;
     party.seed = Math.floor(Math.random() * 1000000) + 1;
     party.collectedIds.clear();
@@ -238,17 +241,39 @@ io.on('connection', (socket) => {
     party.simonSolved = false;
     party.doors = {};
     party.pickedLootIds.clear();
+    party.docsCollected = 0;
+    party.sharedKeys.clear();
     party.switches = {};
     party.entity = null;
     for (const p of party.players.values()) {
-      if (p.status === 'downed') p.status = 'alive';
-      if (p.status === 'alive') { p.hp = 100; p.lastHitAt = 0; p.hasMovedOnce = false; }
+      if (p.status === 'downed' || p.status === 'dead') p.status = 'alive';
+      p.hp = 100; p.lastHitAt = 0; p.hasMovedOnce = false;
     }
     io.to(party.code).emit('level_advanced', {
       level: party.level,
       seed: party.seed,
       players: serializePlayers(party)
     });
+  }
+
+  socket.on('advance_level', ({ nextLevel }) => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party || !party.started) return;
+    if (Number(nextLevel) <= party.level) return;
+    advancePartyToLevel(party, nextLevel);
+  });
+
+  socket.on('request_advance_level', () => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party || !party.started) return;
+    if (party.level >= 4) {
+      party.started = false;
+      io.to(party.code).emit('team_won');
+      return;
+    }
+    advancePartyToLevel(party, party.level + 1);
   });
 
   socket.on('team_victory', () => {
@@ -298,8 +323,11 @@ io.on('connection', (socket) => {
     const party = parties.get(currentCode);
     if (!party || party.collectedIds.has(itemIdx)) return;
     party.collectedIds.add(itemIdx);
+    let collectorName = 'أحد أعضاء الفريق';
+    for (const p of party.players.values()) { if (p.id === socket.id) { collectorName = p.name; break; } }
     io.to(party.code).emit('item_collected', {
       itemIdx,
+      collectorName,
       totalCollected: party.collectedIds.size
     });
   });
@@ -308,10 +336,14 @@ io.on('connection', (socket) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
     if (!party) return;
+    if (party.fixedTasks.has(taskIdx) && typeof valveStep !== 'number') return;
     party.fixedTasks.add(taskIdx);
     if (typeof valveStep === 'number') party.valveStep = valveStep;
+    let fixerName = 'أحد أعضاء الفريق';
+    for (const p of party.players.values()) { if (p.id === socket.id) { fixerName = p.name; break; } }
     io.to(party.code).emit('wall_task_fixed', {
       taskIdx,
+      fixerName,
       valveStep: party.valveStep,
       totalFixed: party.fixedTasks.size
     });
@@ -454,12 +486,62 @@ io.on('connection', (socket) => {
     io.to(party.code).emit('door_toggled', { doorIdx, isOpen: !!isOpen, unlocked: !!unlocked });
   });
 
-  socket.on('pickup_loot', ({ lootId }) => {
+  socket.on('pickup_loot', ({ lootId, lootType, lootName }) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
     if (!party || party.pickedLootIds.has(lootId)) return;
     party.pickedLootIds.add(lootId);
-    io.to(party.code).emit('loot_picked', { lootId, pickerId: socket.id });
+    if (lootType === 'lore_doc') party.docsCollected = (party.docsCollected || 0) + 1;
+    if (lootType && (lootType.startsWith('key') || lootType.startsWith('card'))) {
+      party.sharedKeys.add(lootType);
+    }
+    let pickerName = 'أحد أعضاء الفريق';
+    for (const p of party.players.values()) { if (p.id === socket.id) { pickerName = p.name; break; } }
+    io.to(party.code).emit('loot_picked', {
+      lootId,
+      lootType: lootType || '',
+      lootName: lootName || '',
+      pickerId: socket.id,
+      pickerName,
+      docsCollected: party.docsCollected || 0,
+      sharedKeys: Array.from(party.sharedKeys)
+    });
+  });
+
+  socket.on('respawn_player', () => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party) return;
+    for (const p of party.players.values()) {
+      if (p.id === socket.id) {
+        p.status = 'alive';
+        p.hp = 100;
+        p.lastHitAt = 0;
+        p.hasMovedOnce = false;
+        party.started = true;
+        if (!party.hostId) party.hostId = socket.id;
+        socket.emit('player_respawned', {
+          isHost: party.hostId === socket.id,
+          level: party.level,
+          seed: party.seed,
+          difficulty: party.difficulty,
+          collectedIds: Array.from(party.collectedIds),
+          fixedTasks: Array.from(party.fixedTasks),
+          valveStep: party.valveStep,
+          keypadSolved: party.keypadSolved,
+          simonSolved: party.simonSolved,
+          doors: party.doors,
+          pickedLootIds: Array.from(party.pickedLootIds),
+          docsCollected: party.docsCollected || 0,
+          sharedKeys: Array.from(party.sharedKeys),
+          switches: party.switches,
+          players: serializePlayers(party)
+        });
+        io.to(party.code).emit('player_status_changed', { id: socket.id, name: p.name, status: 'alive' });
+        broadcastPlayers(party);
+        break;
+      }
+    }
   });
 
   socket.on('drop_loot', (lootData) => {
