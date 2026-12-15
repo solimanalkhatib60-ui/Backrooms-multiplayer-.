@@ -94,6 +94,7 @@ io.on('connection', (socket) => {
       doors: {},
       pickedLootIds: new Set(),
       switches: {},
+      entity: null,
       players: new Map()
     };
     party.players.set(playerToken, {
@@ -207,12 +208,14 @@ io.on('connection', (socket) => {
     party.doors = {};
     party.pickedLootIds.clear();
     party.switches = {};
+    party.entity = null;
     party.started = true;
     for (const p of party.players.values()) {
       p.status = 'alive';
       p.noise = 0;
       p.hp = 100;
       p.lastHitAt = 0;
+      p.hasMovedOnce = false;
     }
     io.to(party.code).emit('game_started', {
       seed: party.seed,
@@ -236,9 +239,10 @@ io.on('connection', (socket) => {
     party.doors = {};
     party.pickedLootIds.clear();
     party.switches = {};
+    party.entity = null;
     for (const p of party.players.values()) {
       if (p.status === 'downed') p.status = 'alive';
-      if (p.status === 'alive') { p.hp = 100; p.lastHitAt = 0; }
+      if (p.status === 'alive') { p.hp = 100; p.lastHitAt = 0; p.hasMovedOnce = false; }
     }
     io.to(party.code).emit('level_advanced', {
       level: party.level,
@@ -266,7 +270,24 @@ io.on('connection', (socket) => {
         p.flashlightOn = !!state.flashlightOn;
         p.sprinting = !!state.sprinting;
         p.noise = Number(state.noise) || 0;
+        p.hasMovedOnce = true;
         socket.to(party.code).emit('player_moved', { id: socket.id, ...state });
+        if (party.started && party.entity && p.connected && p.status === 'alive') {
+          const dist = Math.hypot(party.entity.x - p.x, party.entity.z - p.z);
+          if (dist <= 1.55) {
+            const now = Date.now();
+            if (now - (p.lastHitAt || 0) >= 1100) {
+              p.lastHitAt = now;
+              const dmg = party.level === 2 ? 60 : 50;
+              p.hp = Math.max(0, (typeof p.hp === 'number' ? p.hp : 100) - dmg);
+              const lethal = p.hp <= 0;
+              io.to(party.code).emit('monster_attack_result', {
+                targetId: p.id, targetName: p.name, hp: p.hp, damage: dmg, lethal,
+                lvl: party.level, ex: party.entity.x, ez: party.entity.z
+              });
+            }
+          }
+        }
         break;
       }
     }
@@ -318,7 +339,31 @@ io.on('connection', (socket) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
     if (!party || party.hostId !== socket.id) return;
+    party.entity = {
+      x: Number(entState.x) || 0,
+      z: Number(entState.z) || 0,
+      ry: Number(entState.ry) || 0,
+      aiState: entState.aiState || 'patrol'
+    };
     socket.to(party.code).emit('entity_moved', entState);
+    if (party.started) {
+      const now = Date.now();
+      for (const p of party.players.values()) {
+        if (!p.connected || p.status !== 'alive' || !p.hasMovedOnce) continue;
+        const dist = Math.hypot(party.entity.x - p.x, party.entity.z - p.z);
+        if (dist <= 1.55 && now - (p.lastHitAt || 0) >= 1100) {
+          p.lastHitAt = now;
+          const dmg = party.level === 2 ? 60 : 50;
+          p.hp = Math.max(0, (typeof p.hp === 'number' ? p.hp : 100) - dmg);
+          const lethal = p.hp <= 0;
+          io.to(party.code).emit('monster_attack_result', {
+            targetId: p.id, targetName: p.name, hp: p.hp, damage: dmg, lethal,
+            lvl: party.level, ex: party.entity.x, ez: party.entity.z
+          });
+          break;
+        }
+      }
+    }
   });
 
   socket.on('player_downed', () => {
@@ -342,7 +387,15 @@ io.on('connection', (socket) => {
     for (const p of party.players.values()) {
       if (p.id === socket.id) {
         p.status = 'dead';
+        p.hp = 0;
         io.to(party.code).emit('player_status_changed', { id: socket.id, name: p.name, status: 'dead' });
+        if (party.hostId === socket.id) {
+          const nextAlive = Array.from(party.players.values()).find((pl) => pl.connected && pl.status === 'alive' && pl.id !== socket.id);
+          if (nextAlive) {
+            party.hostId = nextAlive.id;
+            io.to(party.hostId).emit('host_promoted');
+          }
+        }
         checkTeamWipe(party);
         break;
       }
