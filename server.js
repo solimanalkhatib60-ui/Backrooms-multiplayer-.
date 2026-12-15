@@ -1,7 +1,9 @@
+```javascript
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const server = http.createServer(app);
@@ -12,6 +14,18 @@ const io = new Server(server, {
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/', (_req, res) => {
+  const rootIndex = path.join(__dirname, 'index.html');
+  const publicIndex = path.join(__dirname, 'public', 'index.html');
+  if (fs.existsSync(rootIndex)) {
+    return res.sendFile(rootIndex);
+  }
+  if (fs.existsSync(publicIndex)) {
+    return res.sendFile(publicIndex);
+  }
+  return res.status(404).send('index.html not found');
+});
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ ok: true, rooms: parties.size });
@@ -450,3 +464,4 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Backrooms 3D Co-op Server listening on port ${PORT}`);
 });
+```
