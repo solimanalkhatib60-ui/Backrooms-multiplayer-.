@@ -167,7 +167,7 @@
           <div class="flex items-center gap-1.5 text-red-400 font-bold">
             <span class="w-2 h-2 rounded-full bg-red-500 inline-block rec-dot"></span>
             <span>REC</span>
-            <span id="hud-timer" class="text-yellow-100 ml-1">00:00</span> | <span id="hud-countdown" class="text-amber-300">06:00</span>
+            <span id="hud-timer" class="text-yellow-100 ml-1">00:00</span>
           </div>
           <div id="hud-level-label" class="text-yellow-200/75 text-[10px] sm:text-[11px] mt-0.5">CAM-04 // STAGE 1</div>
         </div>
@@ -1566,7 +1566,7 @@
     ];
 
     let doors = [], doorHitMeshes = [], lootItems = [], lockers = [], lightSwitches = [], terminals = [];
-    let inventory = [], docsCollected = 0, stageTimeLimit = 360, playerHidden = false, activeLocker = null;
+    let inventory = [], docsCollected = 0, sharedTeamKeys = new Set(), playerHidden = false, activeLocker = null;
     let nearestDoor = null, nearestLoot = null, nearestLocker = null, nearestSwitch = null, nearestTerminal = null;
 
     function addInventoryItem(type, meta = {}) {
@@ -1989,7 +1989,7 @@
     function buildExplorationProps(lvl, freeCells, wallTex = null) {
       buildWallCracks(lvl);
       doors = []; doorHitMeshes = []; lootItems = []; lockers = []; lightSwitches = []; terminals = [];
-      docsCollected = 0; stageTimeLimit = 360; playerHidden = false; activeLocker = null;
+      docsCollected = 0; playerHidden = false; activeLocker = null;
       if (inventory.length > 6) inventory = inventory.slice(0, 6);
       updateInvHUD();
 
@@ -2163,9 +2163,9 @@
     function toggleDoorAction(d) {
       if (!d) return;
       if (d.locked) {
-        if (d.req && inventory.some(i => i.type === d.req)) {
+        if (d.req && (inventory.some(i => i.type === d.req) || sharedTeamKeys.has(d.req))) {
           const idx = inventory.findIndex(i => i.type === d.req);
-          const used = inventory.splice(idx, 1)[0];
+          const used = idx >= 0 ? inventory.splice(idx, 1)[0] : { name: LOOT_DEFS[d.req]?.name || 'مفتاح الفريق' };
           d.locked = false; d.isOpen = true;
           d.handle.material.color.setHex(0x22c55e);
           updateInvHUD();
@@ -2217,15 +2217,7 @@
         if (!item.picked && item.mesh && item.mesh.visible) item.mesh.rotation.y += dt * 2.0;
       }
 
-      // Countdown Mission Timer
-      stageTimeLimit = Math.max(0, stageTimeLimit - dt);
-      const timerEl = document.getElementById('hud-countdown');
-      if (timerEl) timerEl.textContent = formatTime(stageTimeLimit);
-      if (stageTimeLimit <= 0 && gameState === 'playing') {
-        showToast('⏰ انتهى الوقت!');
-        triggerGameOver();
-        return;
-      }
+
 
       // Proximity checks for Door, Openable Units, Visible Loot, Switch, Terminal
       let _bestDoor = null, _bestDoorDist = 2.8;
@@ -2333,7 +2325,7 @@
       playTone(760, 0.12, 'sine', 0.14);
       showToast(`✋ التقطت: ${LOOT_DEFS[item.type]?.name || 'غرض'}`);
       if (typeof serverConnected !== 'undefined' && serverConnected && socket && currentPartyCode) {
-        socket.emit('pickup_loot', { lootId: item.id });
+        socket.emit('pickup_loot', { lootId: item.id, lootType: item.type, lootName: LOOT_DEFS[item.type]?.name || 'غرض' });
       }
       updateInvHUD();
     }
@@ -4129,8 +4121,13 @@
       if (exitDoor && Math.hypot(player.x - exitDoor.x, player.z - exitDoor.z) < 1.6) {
         const tasksReady = player.fixedTasks >= TOTAL_WALL_TASKS && player.collected >= cfg.count;
         if (exitDoor.unlocked) {
-          if (currentLevel < LEVEL_CONFIGS.length - 1) { if (serverConnected && socket && currentPartyCode && isHost) socket.emit('advance_level', { nextLevel: currentLevel + 1 }); else triggerLevelTransition(); }
-          else { if (serverConnected && socket && currentPartyCode) socket.emit('team_victory'); else triggerWin(); }
+          if (serverConnected && socket && currentPartyCode) {
+            socket.emit('request_advance_level');
+          } else if (currentLevel < LEVEL_CONFIGS.length - 1) {
+            triggerLevelTransition();
+          } else {
+            triggerWin();
+          }
         } else if (tasksReady && (currentLevel === 1 || currentLevel === 4) && !keypadSolved) {
           openKeypadPuzzle();
         } else if (tasksReady && currentLevel === 3 && !simonSolved) {
@@ -4401,18 +4398,24 @@
         document.getElementById('input-party-code').value = data.code;
         partyMembers = data.players.map(p => ({ name: p.name, isHost: p.isHost, isMe: p.id === socket.id, connected: p.connected }));
         renderPartyBox(data.code, isHost ? 'مضيف • متصل' : 'منضم • متصل');
-        if (data.started) {
-          startLevel(data.level, true);
-          syncRemotePlayersList(data.players);
-          (data.collectedIds || []).forEach(idx => {
+        function applySharedServerProgress(sData) {
+          if (!sData) return;
+          (sData.collectedIds || []).forEach(idx => {
             if (collectibles[idx] && !collectibles[idx].collected) { collectibles[idx].collected = true; collectibles[idx].mesh.visible = false; player.collected++; }
           });
-          (data.fixedTasks || []).forEach(tIdx => {
+          (sData.fixedTasks || []).forEach(tIdx => {
             const wt = wallTasks.find(t => t.taskIndex === tIdx);
-            if (wt && !wt.fixed) { wt.fixed = true; wt.statusMat.color.setHex(0x10b981); player.fixedTasks++; }
+            if (wt && !wt.fixed) { wt.fixed = true; wt.statusMat.color.setHex(currentLevel === 2 ? 0xffffff : 0x10b981); player.fixedTasks++; }
           });
-          if (data.doors) {
-            Object.entries(data.doors).forEach(([dIdx, st]) => {
+          if (typeof sData.valveStep === 'number' && currentLevel === 2) { valveStep = sData.valveStep; player.fixedTasks = sData.valveStep; }
+          if (typeof sData.docsCollected === 'number') docsCollected = sData.docsCollected;
+          if (Array.isArray(sData.sharedKeys)) { sData.sharedKeys.forEach(k => sharedTeamKeys.add(k)); }
+          (sData.pickedLootIds || []).forEach(lid => {
+            const l = lootItems.find(x => x.id === lid);
+            if (l && !l.picked) { l.picked = true; if (l.mesh) l.mesh.visible = false; }
+          });
+          if (sData.doors) {
+            Object.entries(sData.doors).forEach(([dIdx, st]) => {
               const dr = doors.find(x => x.idx === Number(dIdx));
               if (!dr || !st) return;
               dr.isOpen = !!st.isOpen;
@@ -4421,9 +4424,23 @@
               else { Object.assign(dr.colBox, dr.closedBox); }
             });
           }
-          if (data.keypadSolved) keypadSolved = true;
-          if (data.simonSolved) simonSolved = true;
+          if (sData.switches) {
+            Object.entries(sData.switches).forEach(([swIdx, on]) => {
+              const sw = lightSwitches.find(s => s.idx === Number(swIdx));
+              if (sw) sw.on = !!on;
+            });
+          }
+          if (sData.keypadSolved) keypadSolved = true;
+          if (sData.simonSolved) simonSolved = true;
           updateMissionHUD();
+          updateInvHUD();
+        }
+        window._applySharedServerProgress = applySharedServerProgress;
+        if (data.started) {
+          sharedTeamKeys.clear();
+          startLevel(data.level, true);
+          syncRemotePlayersList(data.players);
+          applySharedServerProgress(data);
         }
       });
       socket.on('players_update', (list) => {
@@ -4434,15 +4451,28 @@
         if (gameState === 'playing') syncRemotePlayersList(list);
       });
       socket.on('game_started', (data) => {
+        sharedTeamKeys.clear();
+        inventory = [];
         setMapSeed(data.seed);
         startLevel(data.level, true);
         if (data.players) syncRemotePlayersList(data.players);
       });
       socket.on('level_advanced', (data) => {
+        sharedTeamKeys.clear();
         setMapSeed(data.seed);
         startLevel(data.level, false);
         if (data.players) syncRemotePlayersList(data.players);
-        showToast(`🚀 انتقل الفريق إلى ${LEVEL_CONFIGS[data.level].name}!`);
+        showToast(`🎉 اكتمل المستوى! انتقل الفريق بأكمله إلى ${LEVEL_CONFIGS[data.level].name}!`);
+      });
+      socket.on('player_respawned', (data) => {
+        isHost = !!data.isHost;
+        setMapSeed(data.seed);
+        const savedInv = inventory.slice();
+        startLevel(data.level, false);
+        inventory = savedInv;
+        if (data.players) syncRemotePlayersList(data.players);
+        if (window._applySharedServerProgress) window._applySharedServerProgress(data);
+        showToast('🔄 عدت إلى الفريق بنفس التقدم والمهام المكتملة!');
       });
       socket.on('team_won', () => triggerWin());
       socket.on('team_wiped', () => { if (gameState === 'playing') triggerGameOver(); });
@@ -4450,13 +4480,14 @@
         const rp = remotePlayers.get(p.id);
         if (rp) { rp.tx = p.x; rp.tz = p.z; rp.tyaw = p.yaw; rp.noise = p.noise || 0; }
       });
-      socket.on('item_collected', ({ itemIdx }) => {
+      socket.on('item_collected', ({ itemIdx, collectorName }) => {
         if (collectibles[itemIdx] && !collectibles[itemIdx].collected) {
           collectibles[itemIdx].collected = true; collectibles[itemIdx].mesh.visible = false;
           player.collected++; updateMissionHUD();
+          showToast(`✅ تم جمع غرض مهمة بواسطة ${collectorName || 'أحد أعضاء الفريق'}!`);
         }
       });
-      socket.on('wall_task_fixed', ({ taskIdx, valveStep: vStep }) => {
+      socket.on('wall_task_fixed', ({ taskIdx, fixerName, valveStep: vStep }) => {
         const wt = wallTasks.find(t => t.taskIndex === taskIdx);
         if (wt && !wt.fixed) {
           wt.fixed = true; wt.statusMat.color.setHex(currentLevel === 2 ? 0xffffff : 0x10b981);
@@ -4464,6 +4495,7 @@
           else player.fixedTasks++;
           if (currentLevel === 1) revealedDigits[taskIdx] = true;
           updateMissionHUD();
+          showToast(`✅ تم إكمال المهمة بواسطة ${fixerName || 'أحد أعضاء الفريق'}!`);
         }
       });
       socket.on('valves_reset', () => {
@@ -4541,9 +4573,16 @@
         if (d.isOpen) { d.colBox.minX = 9999; d.colBox.maxX = 9999; d.colBox.minZ = 9999; d.colBox.maxZ = 9999; }
         else { Object.assign(d.colBox, d.closedBox); }
       });
-      socket.on('loot_picked', ({ lootId }) => {
+      socket.on('loot_picked', ({ lootId, lootName, pickerId, pickerName, docsCollected: srvDocs, sharedKeys }) => {
         const l = lootItems.find(x => x.id === lootId);
         if (l && !l.picked) { l.picked = true; if (l.mesh) l.mesh.visible = false; }
+        if (typeof srvDocs === 'number') docsCollected = srvDocs;
+        if (Array.isArray(sharedKeys)) sharedKeys.forEach(k => sharedTeamKeys.add(k));
+        updateInvHUD();
+        updateMissionHUD();
+        if (socket && pickerId !== socket.id && lootName) {
+          showToast(`✅ تم التقاط ${lootName} بواسطة ${pickerName || 'أحد أعضاء الفريق'}!`);
+        }
       });
       socket.on('loot_dropped', (lootData) => {
         if (lootData) spawnWorldLoot(lootData);
@@ -4942,7 +4981,14 @@
     document.getElementById('btn-enter-next').addEventListener('click', () => startLevel(currentLevel + 1, false));
     document.getElementById('btn-resume').addEventListener('click', resumeGame);
     document.getElementById('btn-restart-pause').addEventListener('click', () => startLevel(currentLevel, true));
-    document.getElementById('btn-retry').addEventListener('click', () => startLevel(currentLevel, true));
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      if (serverConnected && socket && currentPartyCode) {
+        socket.emit('respawn_player');
+      } else {
+        sharedTeamKeys.clear();
+        startLevel(currentLevel, true);
+      }
+    });
     document.getElementById('btn-gameover-menu').addEventListener('click', () => { document.getElementById('screen-gameover').classList.add('hidden'); hud.classList.add('hidden'); gameState = 'start'; document.getElementById('screen-start').classList.remove('hidden'); });
     document.getElementById('btn-play-again').addEventListener('click', () => startLevel(0, true));
     document.getElementById('btn-cam').addEventListener('click', cycleCameraMode);
