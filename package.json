@@ -1,0 +1,16 @@
+{
+  "name": "backrooms-3d-coop-horror",
+  "version": "2.0.0",
+  "description": "3D Cooperative Horror Backrooms Multiplayer Game (Node.js + Socket.IO + Three.js)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
