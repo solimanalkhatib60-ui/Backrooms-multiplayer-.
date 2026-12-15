@@ -4475,7 +4475,15 @@
         showToast('🔄 عدت إلى الفريق بنفس التقدم والمهام المكتملة!');
       });
       socket.on('team_won', () => triggerWin());
-      socket.on('team_wiped', () => { if (gameState === 'playing') triggerGameOver(); });
+      socket.on('team_wiped', (data) => {
+        inventory = [];
+        sharedTeamKeys.clear();
+        if (data && data.seed) setMapSeed(data.seed);
+        if (gameState === 'playing') triggerGameOver();
+        const overDesc = document.getElementById('over-desc');
+        if (overDesc) overDesc.textContent = '💀 مات جميع أعضاء الفريق! أُعيدت مهمات هذا المستوى — اضغط إعادة المحاولة.';
+        showToast('💀 مات جميع أعضاء الفريق! أُعيدت مهمات المستوى الحالي.');
+      });
       socket.on('player_moved', (p) => {
         const rp = remotePlayers.get(p.id);
         if (rp) { rp.tx = p.x; rp.tz = p.z; rp.tyaw = p.yaw; rp.noise = p.noise || 0; }
@@ -5358,7 +5366,7 @@
       } catch (_) {}
     }
     if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", initAppOnReady);
-    else initAppOnReady();
+    else initAppOnReady();4
   </script>
 </body>
 </html>
