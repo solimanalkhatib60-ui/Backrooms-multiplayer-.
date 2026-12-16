@@ -149,6 +149,7 @@
 
   <div id="game-container" tabindex="0"></div>
   <div class="vhs-overlay"></div>
+  <div id="horror-whisper-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full bg-red-950/85 border border-red-500/50 text-red-200 text-xs sm:text-sm font-extrabold tracking-wide shadow-lg pointer-events-none"></div>
   <div id="danger-vignette" class="danger-vignette"></div>
   <div id="static-noise" class="static-noise"></div>
   <div id="crosshair" class="hidden"></div>
@@ -599,9 +600,9 @@
         accent: '#fde047',
         droneFreq: 60, hidingCracks: 5,
         itemLabel: '⚡ المنصهرات:', itemWord: 'منصهر', itemPlural: 'منصهرات', count: 4,
-        bg: 0x161308, fog: 0x1a1609, fogDensity: 0.042,
-        hemiTop: 0xfff1b0, hemiBot: 0x6b5a28, hemiInt: 0.82,
-        flashCol: 0xfff6d6, flashInt: 3.2,
+        bg: 0x161308, fog: 0x1a1609, fogDensity: 0.066,
+        hemiTop: 0xfff1b0, hemiBot: 0x5c4d20, hemiInt: 0.44,
+        flashCol: 0xfff6d6, flashInt: 2.5,
         panelCol: 0xfff9db, itemCol: 0xfde047, eyeCol: 0xff3b3b,
         entSpeed: 2.95, wallRough: 0.88,
         nextDesc: 'المستوى 2: المستشفى المظلم! ابحث في أجنحة المرضى وغرفة العمليات عن 3 شاشات طبية لكشف الرمز السري، واجمع 4 بطاقات!'
@@ -615,9 +616,9 @@
         accent: '#38bdf8',
         droneFreq: 52, hidingCracks: 5,
         itemLabel: '🪪 البطاقات الطبية:', itemWord: 'بطاقة طبية', itemPlural: 'بطاقات', count: 4,
-        bg: 0x060b0f, fog: 0x081016, fogDensity: 0.044,
-        hemiTop: 0xbae6fd, hemiBot: 0x263549, hemiInt: 0.78,
-        flashCol: 0xf0f9ff, flashInt: 3.8,
+        bg: 0x060b0f, fog: 0x081016, fogDensity: 0.072,
+        hemiTop: 0x7dd3fc, hemiBot: 0x0f172a, hemiInt: 0.36,
+        flashCol: 0xf0f9ff, flashInt: 2.9,
         panelCol: 0x7dd3fc, itemCol: 0x38bdf8, eyeCol: 0xffffff,
         entSpeed: 3.3, wallRough: 0.78,
         nextDesc: 'المستوى 3: المختبر السري تحت الأرض! أغلق صمامات الاحتواء الثلاثة (🔴🟡🟢) بالترتيب الصحيح واجمع 5 خلايا تبريد!'
@@ -631,9 +632,9 @@
         accent: '#34d399',
         droneFreq: 46, hidingCracks: 4,
         itemLabel: '🧊 خلايا التبريد:', itemWord: 'خلية تبريد', itemPlural: 'خلايا', count: 5,
-        bg: 0x04120e, fog: 0x061a14, fogDensity: 0.046,
-        hemiTop: 0x6ee7b7, hemiBot: 0x14533e, hemiInt: 0.76,
-        flashCol: 0xd1fae5, flashInt: 3.5,
+        bg: 0x04120e, fog: 0x061a14, fogDensity: 0.074,
+        hemiTop: 0x6ee7b7, hemiBot: 0x064e3b, hemiInt: 0.36,
+        flashCol: 0xd1fae5, flashInt: 2.8,
         panelCol: 0x34d399, itemCol: 0x10b981, eyeCol: 0xfacc15,
         entSpeed: 3.6, wallRough: 0.62,
         nextDesc: 'المستوى 4: المدرسة المهجورة! استكشف الفصول المظلمة والساحة المخيفة، اجمع 6 آثار، وفك شفرة الذاكرة!'
@@ -647,9 +648,9 @@
         accent: '#e879f9',
         droneFreq: 41, hidingCracks: 4,
         itemLabel: '💎 الآثار المفقودة:', itemWord: 'أثر غامض', itemPlural: 'آثار', count: 6,
-        bg: 0x090512, fog: 0x0e071a, fogDensity: 0.046,
-        hemiTop: 0xd8b4fe, hemiBot: 0x2e2a68, hemiInt: 0.76,
-        flashCol: 0xf3e8ff, flashInt: 3.6,
+        bg: 0x090512, fog: 0x0e071a, fogDensity: 0.072,
+        hemiTop: 0xc084fc, hemiBot: 0x1e1b4b, hemiInt: 0.38,
+        flashCol: 0xf3e8ff, flashInt: 2.9,
         panelCol: 0xe879f9, itemCol: 0xd946ef, eyeCol: 0x22d3ee,
         entSpeed: 3.85, wallRough: 0.52,
         nextDesc: 'المستوى 5 (الأخير): المصنع المسكون! شغّل 3 قواطع طاقة، اجمع 6 نوى صناعية، واكسر قفل البوابة للهروب من الحصّاد!'
@@ -663,9 +664,9 @@
         accent: '#fb923c',
         droneFreq: 35, hidingCracks: 3,
         itemLabel: '⚙️ النوى الصناعية:', itemWord: 'نواة طاقة', itemPlural: 'نوى', count: 6,
-        bg: 0x120504, fog: 0x1c0705, fogDensity: 0.048,
-        hemiTop: 0xfdba74, hemiBot: 0x5c1914, hemiInt: 0.74,
-        flashCol: 0xffedd5, flashInt: 3.7,
+        bg: 0x120504, fog: 0x1c0705, fogDensity: 0.076,
+        hemiTop: 0xfb923c, hemiBot: 0x450a0a, hemiInt: 0.36,
+        flashCol: 0xffedd5, flashInt: 3.0,
         panelCol: 0xf97316, itemCol: 0xfbbf24, eyeCol: 0xff2222,
         entSpeed: 4.1, wallRough: 0.58,
         nextDesc: ''
@@ -1333,6 +1334,70 @@
           g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
           o1.connect(g); o2.connect(g); o1.start(now); o2.start(now); o1.stop(now + 0.44); o2.stop(now + 0.44);
           playNoiseBurst(now, 0.32, 1800, 1.4, 0.22, 0);
+        } else if (kind === 'scream') {
+          const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+          const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1150; flt.Q.value = 2.4;
+          o1.type = 'sawtooth'; o1.frequency.setValueAtTime(520, now); o1.frequency.linearRampToValueAtTime(880, now + 0.25); o1.frequency.exponentialRampToValueAtTime(290, now + 1.35);
+          o2.type = 'triangle'; o2.frequency.setValueAtTime(545, now); o2.frequency.linearRampToValueAtTime(910, now + 0.28); o2.frequency.exponentialRampToValueAtTime(305, now + 1.35);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.16, now + 0.14); g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+          o1.connect(flt); o2.connect(flt); flt.connect(g);
+          o1.start(now); o2.start(now); o1.stop(now + 1.42); o2.stop(now + 1.42);
+          playNoiseBurst(now + 0.08, 0.95, 1450, 3.2, 0.09, panVal);
+        } else if (kind === 'boom') {
+          const o = audioCtx.createOscillator();
+          o.type = 'sine'; o.frequency.setValueAtTime(92, now); o.frequency.exponentialRampToValueAtTime(26, now + 0.85);
+          g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          o.connect(g); o.start(now); o.stop(now + 0.92);
+          playNoiseBurst(now, 0.45, 220, 1.2, 0.14, panVal);
+        } else if (kind === 'knock') {
+          for (let i = 0; i < 3; i++) {
+            const t = now + i * 0.18;
+            playNoiseBurst(t, 0.08, 320 + i * 35, 2.0, 0.14, panVal);
+          }
+        } else if (kind === 'lamp_buzz') {
+          const o = audioCtx.createOscillator();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(120, now);
+          g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          o.connect(g); o.start(now); o.stop(now + 0.56);
+          playNoiseBurst(now, 0.14, 2400, 3.0, 0.05, panVal);
+        } else if (kind === 'ghost_door') {
+          const gx = player.x + (Math.random() - 0.5) * 14;
+          const gz = player.z + (Math.random() - 0.5) * 14;
+          const p3 = create3DPanner(gx, gz);
+          const o = audioCtx.createOscillator();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(190, now); o.frequency.linearRampToValueAtTime(115, now + 0.65);
+          g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+          o.connect(g); if (p3) { g.disconnect(); g.connect(p3); }
+          o.start(now); o.stop(now + 0.74);
+          playNoiseBurst(now + 0.65, 0.14, 180, 1.2, 0.14, panVal);
+        } else if (kind === 'laugh') {
+          for (let i = 0; i < 4; i++) {
+            const t = now + i * 0.20;
+            const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(340 - i * 28, t); o.frequency.exponentialRampToValueAtTime(190 - i * 18, t + 0.14);
+            og.gain.setValueAtTime(0.085, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+            o.connect(og); og.connect(pan || audioCtx.destination); o.start(t); o.stop(t + 0.17);
+          }
+        } else if (kind === 'behind_steps' || kind === 'behind_breath') {
+          const bx = player.x + Math.sin(player.yaw) * 2.4;
+          const bz = player.z + Math.cos(player.yaw) * 2.4;
+          const p3 = create3DPanner(bx, bz);
+          if (kind === 'behind_steps') {
+            for (let i = 0; i < 3; i++) {
+              const t = now + i * 0.36;
+              const o = audioCtx.createOscillator(), og = audioCtx.createGain();
+              o.type = 'triangle'; o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.14);
+              og.gain.setValueAtTime(0.14, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+              o.connect(og); og.connect(p3 || pan || audioCtx.destination); o.start(t); o.stop(t + 0.17);
+            }
+          } else {
+            const o = audioCtx.createOscillator(), flt = audioCtx.createBiquadFilter();
+            flt.type = 'lowpass'; flt.frequency.value = 220;
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(68, now); o.frequency.linearRampToValueAtTime(46, now + 0.95);
+            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.12, now + 0.2); g.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+            o.connect(flt); flt.connect(g); if (p3) { g.disconnect(); g.connect(p3); }
+            o.start(now); o.stop(now + 1.02);
+          }
         }
       } catch (_) {}
     }
@@ -1597,6 +1662,49 @@
     }
 
     let cameraShake = 0;
+    function updateAudioListener() {
+      if (!audioCtx || !audioCtx.listener) return;
+      try {
+        const l = audioCtx.listener;
+        const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+        if (l.positionX) {
+          l.positionX.setValueAtTime(player.x, audioCtx.currentTime);
+          l.positionY.setValueAtTime(player.y, audioCtx.currentTime);
+          l.positionZ.setValueAtTime(player.z, audioCtx.currentTime);
+          l.forwardX.setValueAtTime(fx, audioCtx.currentTime);
+          l.forwardY.setValueAtTime(0, audioCtx.currentTime);
+          l.forwardZ.setValueAtTime(fz, audioCtx.currentTime);
+          l.upX.setValueAtTime(0, audioCtx.currentTime);
+          l.upY.setValueAtTime(1, audioCtx.currentTime);
+          l.upZ.setValueAtTime(0, audioCtx.currentTime);
+        } else if (l.setPosition) {
+          l.setPosition(player.x, player.y, player.z);
+          l.setOrientation(fx, 0, fz, 0, 1, 0);
+        }
+      } catch (_) {}
+    }
+
+    function create3DPanner(wx, wz) {
+      if (!audioCtx || !audioCtx.createPanner) return null;
+      try {
+        const p = audioCtx.createPanner();
+        p.panningModel = 'HRTF';
+        p.distanceModel = 'inverse';
+        p.refDistance = 2.2;
+        p.maxDistance = 28;
+        p.rolloffFactor = 1.35;
+        if (p.positionX) {
+          p.positionX.setValueAtTime(wx, audioCtx.currentTime);
+          p.positionY.setValueAtTime(1.4, audioCtx.currentTime);
+          p.positionZ.setValueAtTime(wz, audioCtx.currentTime);
+        } else if (p.setPosition) {
+          p.setPosition(wx, 1.4, wz);
+        }
+        p.connect(getAudioOut() || audioCtx.destination);
+        return p;
+      } catch (_) { return null; }
+    }
+
     function playSpatialMonsterAudio(kind, entX, entZ) {
       if (!audioCtx || isMuted) return;
       const dx = entX - player.x, dz = entZ - player.z;
@@ -1611,14 +1719,16 @@
       const master = audioCtx.createGain();
       master.gain.setValueAtTime(0.001, now);
 
-      let outNode = master;
-      if (audioCtx.createStereoPanner) {
+      const panner3D = create3DPanner(entX, entZ);
+      if (panner3D) {
+        master.connect(panner3D);
+      } else if (audioCtx.createStereoPanner) {
         const panner = audioCtx.createStereoPanner();
         panner.pan.setValueAtTime(panVal, now);
         master.connect(panner);
-        panner.connect(audioCtx.destination);
+        panner.connect(getAudioOut() || audioCtx.destination);
       } else {
-        master.connect(audioCtx.destination);
+        master.connect(getAudioOut() || audioCtx.destination);
       }
 
       const osc = audioCtx.createOscillator();
@@ -2020,9 +2130,14 @@
       battery:    { name: 'بطارية كشاف', icon: '🔋', color: 0x4ade80, usable: true },
       medkit:     { name: 'حقيبة إسعاف', icon: '🩹', color: 0xf43f5e, usable: true },
       repair_kit: { name: 'أداة إصلاح', icon: '🛠️', color: 0xfb923c, usable: true },
-      lore_doc:   { name: 'وثيقة سرية', icon: '📄', color: 0xe2e8f0, usable: true },
-      elec_part:  { name: 'لوحة إلكترونية', icon: '🔌', color: 0x10b981, usable: false }
+      lore_doc:     { name: 'وثيقة سرية', icon: '📄', color: 0xe2e8f0, usable: true },
+      elec_part:    { name: 'لوحة إلكترونية', icon: '🔌', color: 0x10b981, usable: false },
+      water_bottle: { name: 'قنينة ماء', icon: '💧', color: 0x38bdf8, usable: true },
+      energy_drink: { name: 'مشروب طاقة', icon: '⚡', color: 0x22c55e, usable: true },
+      canned_food:  { name: 'علبة طعام', icon: '🥫', color: 0xf97316, usable: true },
+      snack_pack:   { name: 'وجبة خفيفة', icon: '🍫', color: 0xb45309, usable: true }
     };
+    let energyBoostTimer = 0;
 
     const STAGE_LORE = [
       { title: 'مذكرة موظف المكتب #04', body: 'لقد أُغلقت أبواب الخروج الآلي. البطاقة الزرقاء مخبأة داخل المكتب المغلق، وهناك كمبيوتر في غرفة المراقبة يفتح الأرشيف السري.' },
@@ -2053,6 +2168,17 @@
       if (docEl) docEl.textContent = `${docsCollected} / 2`;
     }
 
+    function getItemPreviewSVG(type) {
+      if (type === 'water_bottle') return '<svg width="26" height="26" viewBox="0 0 28 28"><rect x="11" y="2" width="6" height="3" rx="1" fill="#1d4ed8"/><rect x="8" y="6" width="12" height="19" rx="3" fill="#bae6fd" fill-opacity="0.45" stroke="#38bdf8" stroke-width="1.5"/><rect x="9" y="13" width="10" height="11" rx="2" fill="#0ea5e9" fill-opacity="0.75"/><rect x="8" y="11" width="12" height="4" fill="#f8fafc"/></svg>';
+      if (type === 'energy_drink') return '<svg width="26" height="26" viewBox="0 0 28 28"><rect x="8" y="4" width="12" height="20" rx="2.5" fill="#111827" stroke="#22c55e" stroke-width="1.5"/><rect x="8" y="4" width="12" height="3" fill="#cbd5e1"/><path d="M15 9l-4 6h3l-1 5 4-6h-3z" fill="#4ade80"/></svg>';
+      if (type === 'canned_food') return '<svg width="26" height="26" viewBox="0 0 28 28"><rect x="6" y="6" width="16" height="17" rx="2" fill="#ea580c" stroke="#94a3b8" stroke-width="1.5"/><rect x="6" y="6" width="16" height="3" fill="#cbd5e1"/><rect x="8" y="12" width="12" height="6" fill="#fef3c7"/></svg>';
+      if (type === 'snack_pack') return '<svg width="26" height="26" viewBox="0 0 28 28"><rect x="5" y="7" width="18" height="14" rx="2" fill="#78350f" stroke="#fbbf24" stroke-width="1.2"/><rect x="8" y="10" width="12" height="8" fill="#d97706"/></svg>';
+      if (type === 'medkit') return '<svg width="26" height="26" viewBox="0 0 28 28"><rect x="4" y="7" width="20" height="15" rx="2.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/><rect x="12" y="10" width="4" height="9" fill="#ef4444"/><rect x="9.5" y="12.5" width="9" height="4" fill="#ef4444"/></svg>';
+      if (type === 'battery') return '<svg width="26" height="26" viewBox="0 0 28 28"><rect x="11" y="3" width="6" height="2.5" fill="#cbd5e1"/><rect x="8" y="5.5" width="12" height="19" rx="2" fill="#16a34a" stroke="#1e293b" stroke-width="1.2"/><rect x="8" y="5.5" width="12" height="4" fill="#1e293b"/></svg>';
+      if (type === 'brass_key') return '<svg width="26" height="26" viewBox="0 0 28 28"><circle cx="9" cy="14" r="5" fill="none" stroke="#facc15" stroke-width="2.5"/><path d="M14 14h10v4h-2v-2h-2v2h-2v-4" stroke="#facc15" stroke-width="2.2" fill="none"/></svg>';
+      return `<span class="text-lg">${(LOOT_DEFS[type]?.icon) || '📦'}</span>`;
+    }
+
     function renderInventoryModal() {
       document.getElementById('inv-count').textContent = inventory.length;
       const gridEl = document.getElementById('inv-grid');
@@ -2065,7 +2191,7 @@
         : null;
       gridEl.innerHTML = inventory.map((item, idx) => `
         <div class="bg-black/60 border border-amber-300/30 rounded-xl p-2.5 flex flex-col justify-between gap-2">
-          <div class="text-sm font-bold text-yellow-100">${item.icon} ${item.name}</div>
+          <div class="flex items-center gap-2 text-sm font-bold text-yellow-100">${getItemPreviewSVG(item.type)}<span>${item.name}</span></div>
           <div class="flex flex-wrap gap-1">
             ${LOOT_DEFS[item.type]?.usable ? `<button type="button" onclick="useInvItem(${idx})" class="flex-1 py-1 px-2 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold">استخدام</button>` : ''}
             ${nearMate ? `<button type="button" onclick="giveInvItem(${idx}, '${nearMate[0]}')" class="flex-1 py-1 px-2 rounded-lg bg-sky-400 text-black text-[11px] font-extrabold">إعطاء</button>` : ''}
@@ -2080,9 +2206,24 @@
       if (item.type === 'battery') {
         player.battery = Math.min(100, player.battery + 65);
         inventory.splice(idx, 1); showToast('🔋 تم شحن الكشاف +65%!');
+      } else if (item.type === 'water_bottle') {
+        player.stamina = Math.min(100, player.stamina + 45);
+        player.hp = Math.min(100, player.hp + 10);
+        inventory.splice(idx, 1); showToast('💧 شربت قنينة الماء (+45% لياقة، +10% صحة)!');
+      } else if (item.type === 'energy_drink') {
+        player.stamina = 100; energyBoostTimer = 8.0;
+        inventory.splice(idx, 1); showToast('⚡ شربت مشروب الطاقة (لياقة كاملة وسرعة إضافية)!');
+      } else if (item.type === 'canned_food') {
+        player.hp = Math.min(100, player.hp + 28);
+        player.stamina = Math.min(100, player.stamina + 25);
+        inventory.splice(idx, 1); showToast('🥫 تناولت علبة الطعام (+28% صحة، +25% لياقة)!');
+      } else if (item.type === 'snack_pack') {
+        player.hp = Math.min(100, player.hp + 18);
+        player.stamina = Math.min(100, player.stamina + 20);
+        inventory.splice(idx, 1); showToast('🍫 تناولت وجبة خفيفة (+18% صحة، +20% لياقة)!');
       } else if (item.type === 'medkit') {
         player.stamina = 100; player.hp = 100; dangerVignette.style.opacity = 0;
-        inventory.splice(idx, 1); showToast('🩹 تم استخدام الإسعافات واستعادة اللياقة!');
+        inventory.splice(idx, 1); showToast('🩹 تم استخدام حقيبة الإسعافات واستعادة الصحة كاملة!');
       } else if (item.type === 'repair_kit') {
         const wt = wallTasks.find(t => !t.fixed && Math.hypot(player.x - t.x, player.z - t.z) < 3.0);
         if (!wt) { showToast('اقترب من لوحة معطلة لاستخدام أداة الإصلاح'); return; }
@@ -2255,7 +2396,22 @@
         ctx.fillStyle = '#334155';
         for (let y = 42; y < 140; y += 14) ctx.fillRect(14, y, y % 28 === 0 ? 96 : 78, 5);
       });
-      _propTexCache = { laptopScreen, pcbTex, docTex };
+      const waterLabel = makeTex(128, 64, (ctx, w, h) => {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, w, 16); ctx.fillRect(0, 48, w, 16);
+        ctx.fillStyle = '#0369a1'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('PURE H2O', 22, 38);
+      });
+      const energyLabel = makeTex(128, 64, (ctx, w, h) => {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 8, w, 10); ctx.fillRect(0, 46, w, 10);
+        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('VOLT+', 30, 39);
+      });
+      const foodLabel = makeTex(128, 64, (ctx, w, h) => {
+        ctx.fillStyle = '#ea580c'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(8, 16, w - 16, 32);
+        ctx.fillStyle = '#9a3412'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('RATION', 30, 38);
+      });
+      _propTexCache = { laptopScreen, pcbTex, docTex, waterLabel, energyLabel, foodLabel };
       return _propTexCache;
     }
 
@@ -2321,13 +2477,15 @@
         const t2 = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.018, 0.042), goldMat); t2.position.set(0.18, 0.04, 0.025);
         g.add(bow, shaft, t1, t2);
       } else if (type === 'battery') {
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.24, 14), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45, metalness: 0.25 }));
-        body.position.y = 0.12;
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.086, 0.045, 14), darkMat);
-        cap.position.y = 0.23;
-        const nub = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.03, 10), metalMat);
-        nub.position.y = 0.265;
-        g.add(body, cap, nub);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.45 }));
+        body.position.y = 0.09;
+        const copperTop = new THREE.Mesh(new THREE.CylinderGeometry(0.069, 0.069, 0.065, 16), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.85 }));
+        copperTop.position.y = 0.205;
+        const botPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.012, 16), metalMat);
+        botPlate.position.y = 0.006;
+        const nub = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.022, 12), metalMat);
+        nub.position.y = 0.248;
+        g.add(body, copperTop, botPlate, nub);
       } else if (type === 'fuse') {
         const brassMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.85 });
         const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.20, 12), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, roughness: 0.1 }));
@@ -2365,6 +2523,68 @@
         const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.015, 0.14), crossMat); c2.position.y = 0.185;
         const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.03), darkMat); handle.position.set(0, 0.195, -0.09);
         g.add(box, c1, c2, handle);
+      } else if (type === 'water_bottle') {
+        const plasticMat = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.38, roughness: 0.08, metalness: 0.12 });
+        const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, transparent: true, opacity: 0.75, roughness: 0.15 });
+        const useLathe = typeof THREE.LatheGeometry === 'function' && typeof THREE.Vector2 === 'function';
+        const bottleGeo = useLathe
+          ? new THREE.LatheGeometry([
+              new THREE.Vector2(0.001, 0.0), new THREE.Vector2(0.064, 0.004), new THREE.Vector2(0.068, 0.03),
+              new THREE.Vector2(0.068, 0.10), new THREE.Vector2(0.058, 0.13), new THREE.Vector2(0.068, 0.16),
+              new THREE.Vector2(0.066, 0.22), new THREE.Vector2(0.044, 0.26), new THREE.Vector2(0.026, 0.285),
+              new THREE.Vector2(0.026, 0.315)
+            ], 18)
+          : new THREE.CylinderGeometry(0.066, 0.066, 0.28, 16);
+        const body = new THREE.Mesh(bottleGeo, plasticMat);
+        if (!useLathe) body.position.y = 0.14;
+        const water = new THREE.Mesh(new THREE.CylinderGeometry(0.057, 0.059, 0.18, 16), waterMat);
+        water.position.y = 0.10;
+        const label = new THREE.Mesh(new THREE.CylinderGeometry(0.069, 0.069, 0.075, 16), new THREE.MeshStandardMaterial({ map: tex.waterLabel || null, color: 0xffffff, roughness: 0.45 }));
+        label.position.y = 0.13;
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.005, 6, 14), plasticMat);
+        collar.rotation.x = Math.PI / 2; collar.position.y = 0.288;
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.034, 14), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35 }));
+        cap.position.y = 0.318;
+        g.add(body, water, label, collar, cap);
+      } else if (type === 'energy_drink') {
+        const useLathe = typeof THREE.LatheGeometry === 'function' && typeof THREE.Vector2 === 'function';
+        const canGeo = useLathe
+          ? new THREE.LatheGeometry([
+              new THREE.Vector2(0.001, 0.002), new THREE.Vector2(0.046, 0.0), new THREE.Vector2(0.054, 0.018),
+              new THREE.Vector2(0.054, 0.20), new THREE.Vector2(0.045, 0.224), new THREE.Vector2(0.048, 0.232)
+            ], 18)
+          : new THREE.CylinderGeometry(0.054, 0.054, 0.22, 16);
+        const can = new THREE.Mesh(canGeo, new THREE.MeshStandardMaterial({ map: tex.energyLabel || null, color: 0xffffff, roughness: 0.24, metalness: 0.86 }));
+        if (!useLathe) can.position.y = 0.11;
+        const topLid = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.008, 16), metalMat);
+        topLid.position.y = 0.228;
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.004, 6, 16), metalMat);
+        rim.rotation.x = Math.PI / 2; rim.position.y = 0.233;
+        const tab = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.007, 0.036), metalMat);
+        tab.position.set(0, 0.237, 0.01);
+        g.add(can, topLid, rim, tab);
+      } else if (type === 'canned_food') {
+        const tin = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.155, 18), new THREE.MeshStandardMaterial({ map: tex.foodLabel || null, color: 0xffffff, roughness: 0.36, metalness: 0.68 }));
+        tin.position.y = 0.078;
+        const rib1 = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.004, 6, 18), metalMat);
+        rib1.rotation.x = Math.PI / 2; rib1.position.y = 0.153;
+        const rib2 = rib1.clone(); rib2.position.y = 0.005;
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.070, 0.006, 16), metalMat);
+        lid.position.y = 0.152;
+        const pullRing = new THREE.Mesh(new THREE.TorusGeometry(0.015, 0.003, 6, 12), metalMat);
+        pullRing.rotation.x = Math.PI / 2; pullRing.position.set(0.025, 0.158, 0);
+        g.add(tin, rib1, rib2, lid, pullRing);
+      } else if (type === 'snack_pack') {
+        const foilMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.35, metalness: 0.42 });
+        const pouchBody = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.16, 12), foilMat);
+        pouchBody.rotation.z = Math.PI / 2; pouchBody.scale.set(0.65, 1, 1.35); pouchBody.position.y = 0.032;
+        const crimpL = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.008, 0.115), foilMat); crimpL.position.set(-0.088, 0.032, 0);
+        const crimpR = crimpL.clone(); crimpR.position.x = 0.088;
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.052, 0.095), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 }));
+        band.position.y = 0.033;
+        const choc = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.024, 0.065), new THREE.MeshStandardMaterial({ color: 0x3f1d0b, roughness: 0.72 }));
+        choc.position.set(0.055, 0.042, 0.04); choc.rotation.y = 0.35;
+        g.add(pouchBody, crimpL, crimpR, band, choc);
       } else if (type === 'elec_part') {
         const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.025, 0.26), new THREE.MeshStandardMaterial({ map: tex.pcbTex || null, color: tex.pcbTex ? 0xffffff : 0x059669, roughness: 0.4 }));
         pcb.position.y = 0.02;
@@ -2802,74 +3022,155 @@
         lightSwitches.push({ idx: i, mesh: swMesh, x: pos.x, z: pos.z, on: true });
       }
       printers = []; radios = [];
+      const roomOnlyCells = unlockedCells.filter(c => !isCorridorCell(c.gx, c.gz, lvl));
+      const pickRoomCell = () => roomOnlyCells.pop() || unlockedCells.pop() || freeCells.pop();
       const makeDeskWithProp = (cell, propType) => {
         const tp = gridToWorld(cell.gx, cell.gz);
         const deskGroup = new THREE.Group();
         const woodMat = new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.72 });
+        const chairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
         const top = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.07, 0.74), woodMat);
         top.position.y = 0.78;
         const legGeo = new THREE.BoxGeometry(0.07, 0.76, 0.07);
         [[-0.52, -0.30], [0.52, -0.30], [-0.52, 0.30], [0.52, 0.30]].forEach(([lx, lz]) => {
           const leg = new THREE.Mesh(legGeo, woodMat); leg.position.set(lx, 0.38, lz); deskGroup.add(leg);
         });
+        // Office chair tucked beside desk
+        const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.44), chairMat);
+        chairSeat.position.set(0, 0.46, 0.56);
+        const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.06), chairMat);
+        chairBack.position.set(0, 0.72, 0.76);
+        const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.44, 8), chairMat);
+        chairStem.position.set(0, 0.22, 0.56);
+        const chairBase = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.44), chairMat);
+        chairBase.position.set(0, 0.02, 0.56);
         const prop = buildRealistic3DProp(propType);
-        prop.position.set(0, 0.815, 0);
-        deskGroup.add(top, prop);
+        prop.position.set(-0.14, 0.815, 0);
+        const papers = buildRealistic3DProp('lore_doc');
+        papers.scale.setScalar(0.72);
+        papers.position.set(0.32, 0.815, 0.08);
+        deskGroup.add(top, chairSeat, chairBack, chairStem, chairBase, prop, papers);
         deskGroup.position.set(tp.x, 0, tp.z);
         scene.add(deskGroup);
         return { x: tp.x, z: tp.z, prop };
       };
-      const termCell = unlockedCells.pop() || freeCells.pop();
+      const termCell = pickRoomCell();
       if (termCell) {
         const built = makeDeskWithProp(termCell, 'laptop');
         terminals.push({ id: `term_${lvl}`, x: built.x, z: built.z, used: false, mesh: built.prop });
       }
-      const printCell = unlockedCells.pop() || freeCells.pop();
+      const printCell = pickRoomCell();
       if (printCell) {
         const built = makeDeskWithProp(printCell, 'printer');
         printers.push({ id: `printer_${lvl}`, x: built.x, z: built.z, used: false, mesh: built.prop });
       }
-      const radioCell = unlockedCells.pop() || freeCells.pop();
+      const radioCell = pickRoomCell();
       if (radioCell) {
         const built = makeDeskWithProp(radioCell, 'radio');
         radios.push({ id: `radio_${lvl}`, x: built.x, z: built.z, used: false, mesh: built.prop });
       }
 
-      // Place ALL Mission & Survival Items inside Realistic Cabinets, Drawers, Lockers & Furniture Surfaces
-      const unlockedSlots = realisticLootSlots.filter(sl => !sl.lockedRoom);
-      const anySlots = realisticLootSlots.slice();
-      const pickSlot = (preferDrawer, requireUnlocked) => {
-        const pool = requireUnlocked ? unlockedSlots : anySlots;
-        if (!pool.length) return null;
-        let idx = preferDrawer ? pool.findIndex(sl => sl.unit && sl.unit.kind === 'drawer' && sl.unit.contents.length === 0) : -1;
-        if (idx === -1) idx = pool.findIndex(sl => sl.unit && sl.unit.contents.length === 0);
-        if (idx === -1) idx = 0;
-        const chosen = pool.splice(idx, 1)[0];
-        const otherIdx = anySlots.indexOf(chosen);
-        if (otherIdx !== -1 && requireUnlocked) anySlots.splice(otherIdx, 1);
-        return chosen;
+      // Realistic Per-Round Randomized Loot Distribution:
+      // 25% Drawers/Lockers, 45% Room Surfaces/Desks, 20% Corridors/Corners, 10% Rare/Hidden Spots
+      const shuffleArr = (arr) => {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
       };
-      const lootPool = ['brass_key', 'blue_card', 'battery', 'battery', 'medkit', 'repair_kit', 'lore_doc', 'lore_doc'];
-      lootPool.forEach((type, idx) => {
-        const isKeyOrCard = type === 'brass_key' || type === 'blue_card';
-        const preferDrawer = type === 'brass_key' || type === 'blue_card' || type === 'lore_doc';
-        const slot = pickSlot(preferDrawer, isKeyOrCard) || pickSlot(false, isKeyOrCard);
+      const drawerSlots = shuffleArr(realisticLootSlots.filter(sl => sl.unit && sl.unit.kind === 'drawer'));
+      const lockerSlots = shuffleArr(realisticLootSlots.filter(sl => sl.unit && sl.unit.kind === 'hinged'));
+      const roomSurfSlots = shuffleArr(realisticLootSlots.filter(sl => !sl.unit));
+      const corridorCells = shuffleArr(unlockedCells.filter(c => isCorridorCell(c.gx, c.gz, lvl)));
+      const roomCornerCells = shuffleArr(unlockedCells.filter(c => !isCorridorCell(c.gx, c.gz, lvl)));
+
+      const spawnAtSpot = (idx, type, zone) => {
+        let slot = null;
+        if (zone === 'drawer') slot = drawerSlots.find(s => !s.lockedRoom && s.unit.contents.length === 0) || lockerSlots.find(s => s.unit.contents.length === 0) || drawerSlots[0];
+        else if (zone === 'locker') slot = lockerSlots.find(s => s.unit.contents.length === 0) || drawerSlots.find(s => s.unit.contents.length === 0);
+        else if (zone === 'room') slot = roomSurfSlots.pop();
         if (slot) {
           spawnWorldLoot({
-            id: `loot_${lvl}_${idx}`,
-            type,
+            id: `loot_${lvl}_${idx}`, type,
             x: slot.unit ? slot.unit.x : slot.x,
             y: slot.unit ? undefined : slot.y,
             z: slot.unit ? slot.unit.z : slot.z,
             unit: slot.unit || null,
-            title: STAGE_LORE[lvl]?.title,
-            body: STAGE_LORE[lvl]?.body
+            title: STAGE_LORE[lvl]?.title, body: STAGE_LORE[lvl]?.body
           });
-        } else {
-          const cell = unlockedCells.pop() || freeCells.pop(); if (!cell) return;
-          const pos = gridToWorld(cell.gx, cell.gz);
-          spawnWorldLoot({ id: `loot_${lvl}_${idx}`, type, x: pos.x, y: 0.55, z: pos.z, title: STAGE_LORE[lvl]?.title, body: STAGE_LORE[lvl]?.body });
+          return;
         }
+        let cell = zone === 'corridor' ? (corridorCells.pop() || roomCornerCells.pop()) : (roomCornerCells.pop() || corridorCells.pop());
+        if (!cell) cell = unlockedCells.pop() || freeCells.pop();
+        if (!cell) return;
+        const pos = gridToWorld(cell.gx, cell.gz);
+        let ox = (zone === 'corridor' || zone === 'rare') ? (Math.random() > 0.5 ? 1.1 : -1.1) : (Math.random() - 0.5) * 0.8;
+        let oz = (zone === 'corridor' || zone === 'rare') ? (Math.random() > 0.5 ? 1.1 : -1.1) : (Math.random() - 0.5) * 0.8;
+        if (!canMoveTo(pos.x + ox, pos.z + oz, 0.35)) { ox = 0; oz = 0; }
+        spawnWorldLoot({
+          id: `loot_${lvl}_${idx}`, type,
+          x: pos.x + ox, y: zone === 'rare' ? 0.14 : 0.22, z: pos.z + oz,
+          title: STAGE_LORE[lvl]?.title, body: STAGE_LORE[lvl]?.body
+        });
+      };
+
+      // Connected-component corridor finder: place EXACTLY 1 item in EVERY distinct corridor!
+      const getCorridorComponents = () => {
+        const seen = new Set();
+        const comps = [];
+        for (let z = 1; z < GRID_SIZE - 1; z++) {
+          for (let x = 1; x < GRID_SIZE - 1; x++) {
+            const k = `${x},${z}`;
+            if (seen.has(k) || grid[z][x] !== 0 || !isCorridorCell(x, z, lvl)) continue;
+            const comp = [];
+            const q = [{ gx: x, gz: z }];
+            seen.add(k);
+            while (q.length) {
+              const cur = q.shift();
+              comp.push(cur);
+              for (const [dx, dz] of [[0,1],[1,0],[0,-1],[-1,0]]) {
+                const nx = cur.gx + dx, nz = cur.gz + dz, nk = `${nx},${nz}`;
+                if (nx > 0 && nx < GRID_SIZE - 1 && nz > 0 && nz < GRID_SIZE - 1 && !seen.has(nk) && grid[nz][nx] === 0 && isCorridorCell(nx, nz, lvl)) {
+                  seen.add(nk);
+                  q.push({ gx: nx, gz: nz });
+                }
+              }
+            }
+            comps.push(comp);
+          }
+        }
+        return comps;
+      };
+
+      const corridorComps = getCorridorComponents();
+      const corridorTypes = ['battery', 'water_bottle', 'snack_pack', 'energy_drink'];
+      let lootSeqIdx = 0;
+      corridorComps.forEach((comp, cIdx) => {
+        const valid = comp.filter(c => !(c.gx === 2 && c.gz === 2));
+        const pickPool = valid.length ? valid : comp;
+        const chosen = pickPool[Math.floor(Math.random() * pickPool.length)];
+        const pos = gridToWorld(chosen.gx, chosen.gz);
+        const type = corridorTypes[cIdx % corridorTypes.length];
+        let ox = (Math.random() > 0.5 ? 0.95 : -0.95), oz = (Math.random() > 0.5 ? 0.95 : -0.95);
+        if (!canMoveTo(pos.x + ox, pos.z + oz, 0.35)) { ox = 0; oz = 0; }
+        spawnWorldLoot({
+          id: `loot_${lvl}_corr_${cIdx}`, type,
+          x: pos.x + ox, y: 0.05, z: pos.z + oz,
+          title: STAGE_LORE[lvl]?.title, body: STAGE_LORE[lvl]?.body
+        });
+        lootSeqIdx++;
+      });
+
+      // All remaining items go inside Rooms (desks/tables/corners), Drawers, Lockers & Rare Spots (NEVER extra in corridors!)
+      const indoorPlan = [
+        ['brass_key', 'drawer'], ['blue_card', 'drawer'], ['energy_drink', 'drawer'], ['canned_food', 'locker'], ['snack_pack', 'locker'],
+        ['water_bottle', 'room'], ['water_bottle', 'room'], ['canned_food', 'room'], ['medkit', 'room'], ['lore_doc', 'room'],
+        ['lore_doc', 'room'], ['battery', 'room'], ['snack_pack', 'room'], ['water_bottle', 'room'],
+        ['red_card', 'rare'], ['repair_kit', 'rare']
+      ];
+      indoorPlan.forEach(([type, zone]) => {
+        spawnAtSpot(lootSeqIdx++, type, zone);
       });
     }
 
@@ -3040,7 +3341,7 @@
     }
 
     function handleWorldPickup() {
-      if (gameState !== 'playing' || !nearestLoot) return;
+      if (gameState !== 'playing' || !nearestLoot || nearestLoot.picked) return;
       const item = nearestLoot;
       if (!addInventoryItem(item.type, { title: item.title, body: item.body })) return;
       item.picked = true; if (item.mesh) item.mesh.visible = false;
@@ -3609,6 +3910,7 @@
       const cfg = LEVEL_CONFIGS[lvl];
       if (renderer) renderer.dispose();
       while (container.firstChild) container.removeChild(container.firstChild);
+      window._flashMonsterGroup = null; window._flashMonsterTimer = 0;
       wallBoxes = []; collectibles = []; wallTasks = []; almondWaters = []; bloodDrops = []; bloodPools = []; catchLight = null; remotePlayers.clear(); playerStatus = "alive"; downedRemaining = 0; document.getElementById("downed-banner").classList.add("hidden");
 
       const tex = getLevelTextures(lvl);
@@ -3632,9 +3934,9 @@
 
       hemiLight = new THREE.HemisphereLight(cfg.hemiTop, cfg.hemiBot, cfg.hemiInt);
       scene.add(hemiLight);
-      scene.add(new THREE.AmbientLight(cfg.hemiTop, 0.28));
+      scene.add(new THREE.AmbientLight(cfg.hemiTop, 0.10));
 
-      flashlight = new THREE.SpotLight(cfg.flashCol, cfg.flashInt, 42, Math.PI / 3.6, 0.55, 0.85);
+      flashlight = new THREE.SpotLight(cfg.flashCol, cfg.flashInt, 33, Math.PI / 4.3, 0.48, 1.1);
       flashlight.target.position.set(0, 0, -1);
       camera.add(flashlight); camera.add(flashlight.target); scene.add(camera);
 
@@ -3781,11 +4083,13 @@
       buildIntentionalRooms(lvl);
       buildExplorationProps(lvl, freeCells, tex.wall);
 
-      const awGeo = new THREE.CylinderGeometry(0.12, 0.14, 0.44, 8), awMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
-      for (let i = 0; i < 5; i++) {
-        const cell = freeCells.pop(); if (!cell) break;
+      const awRoomCells = freeCells.filter(c => !isCorridorCell(c.gx, c.gz, lvl));
+      for (let i = 0; i < 4; i++) {
+        const cell = awRoomCells.pop(); if (!cell) break;
         const pos = gridToWorld(cell.gx, cell.gz);
-        const bMesh = new THREE.Mesh(awGeo, awMat); bMesh.position.set(pos.x, 0.7, pos.z); scene.add(bMesh);
+        const bMesh = buildRealistic3DProp('water_bottle');
+        bMesh.scale.setScalar(1.2);
+        bMesh.position.set(pos.x, 0.05, pos.z); scene.add(bMesh);
         almondWaters.push({ mesh: bMesh, x: pos.x, z: pos.z, collected: false });
       }
 
@@ -3983,6 +4287,66 @@
       }
     }
 
+    function hasMonsterLOS(x1, z1, x2, z2) {
+      const dx = x2 - x1, dz = z2 - z1;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.5) return true;
+      const steps = Math.ceil(dist / 0.45);
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        if (!canMoveTo(x1 + dx * t, z1 + dz * t, 0.36)) return false;
+      }
+      return true;
+    }
+
+    function findMonsterNextStep(fromX, fromZ, toX, toZ) {
+      const offset = (GRID_SIZE * CELL_SIZE) / 2;
+      const sx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor((fromX + offset) / CELL_SIZE)));
+      const sz = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor((fromZ + offset) / CELL_SIZE)));
+      const gx = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor((toX + offset) / CELL_SIZE)));
+      const gz = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor((toZ + offset) / CELL_SIZE)));
+      if (sx === gx && sz === gz) return { x: toX, z: toZ, reachable: true };
+
+      const key = (x, z) => z * GRID_SIZE + x;
+      const total = GRID_SIZE * GRID_SIZE;
+      const visited = new Uint8Array(total);
+      const parent = new Int16Array(total).fill(-1);
+      const q = [key(sx, sz)];
+      visited[key(sx, sz)] = 1;
+      let found = false;
+      let head = 0;
+      const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+
+      while (head < q.length) {
+        const cur = q[head++];
+        const cx = cur % GRID_SIZE, cz = Math.floor(cur / GRID_SIZE);
+        if (cx === gx && cz === gz) { found = true; break; }
+        const curWorld = gridToWorld(cx, cz);
+        for (let i = 0; i < 4; i++) {
+          const nx = cx + dirs[i][0], nz = cz + dirs[i][1];
+          if (nx < 1 || nx >= GRID_SIZE - 1 || nz < 1 || nz >= GRID_SIZE - 1) continue;
+          const nk = key(nx, nz);
+          if (visited[nk] || grid[nz][nx] !== 0) continue;
+          const nxtWorld = gridToWorld(nx, nz);
+          const midX = (curWorld.x + nxtWorld.x) * 0.5, midZ = (curWorld.z + nxtWorld.z) * 0.5;
+          const unlockedDoorHere = (typeof doors !== 'undefined') && doors.some(d => !d.locked && Math.hypot(d.x - midX, d.z - midZ) < 1.9);
+          if (!unlockedDoorHere && !canMoveTo(midX, midZ, 0.34)) continue;
+          visited[nk] = 1;
+          parent[nk] = cur;
+          q.push(nk);
+        }
+      }
+      if (!found) return { x: fromX, z: fromZ, reachable: false };
+      let step = key(gx, gz);
+      const startKey = key(sx, sz);
+      while (parent[step] !== -1 && parent[step] !== startKey) {
+        step = parent[step];
+      }
+      const wx = step % GRID_SIZE, wz = Math.floor(step / GRID_SIZE);
+      const wp = gridToWorld(wx, wz);
+      return { x: wp.x, z: wp.z, reachable: true };
+    }
+
     function updateEntity(dt, timeNow) {
       if (!entity || gameState !== 'playing') return;
       if (entity.attackCooldown > 0) entity.attackCooldown = Math.max(0, entity.attackCooldown - dt);
@@ -4010,25 +4374,52 @@
         }
       }
 
+      if (entity.pathTimer > 0) entity.pathTimer = Math.max(0, entity.pathTimer - dt);
+      // Monster automatically pushes open unlocked closed doors in its path!
+      if (typeof doors !== 'undefined') {
+        for (const d of doors) {
+          if (!d.locked && !d.isOpen && Math.hypot(entity.x - d.x, entity.z - d.z) < 2.25) {
+            d.isOpen = true;
+            d.colBox.minX = 9999; d.colBox.maxX = 9999; d.colBox.minZ = 9999; d.colBox.maxZ = 9999;
+            playDoorSound(false, true);
+            if (typeof serverConnected !== 'undefined' && serverConnected && socket && currentPartyCode && isHost) {
+              socket.emit('toggle_door', { doorIdx: d.idx, isOpen: true, unlocked: true });
+            }
+          }
+        }
+      }
       const seesTarget = bestTarget && bestTarget.dist < chaseRange;
       if (seesTarget) {
+        entity.lastSeenX = bestTarget.x; entity.lastSeenZ = bestTarget.z;
+        entity.lastSeenTimer = 4.2;
         if (!entity.wasChasing) {
           entity.wasChasing = true;
           playSpatialMonsterAudio('detect', entity.x, entity.z);
         }
-        // Stalker & Mimic briefly freeze & tilt head when first spotted at medium range
-        if ((entity.lvl === 0 || entity.lvl === 3) && bestTarget.dist > 11 && entity.stateTimer > 0) {
+        // Stalker & Mimic briefly freeze & tilt head when first spotted at far range
+        if ((entity.lvl === 0 || entity.lvl === 3) && bestTarget.dist > 13 && entity.stateTimer > 0) {
           entity.aiState = 'observe';
           entity.stateTimer -= dt;
         } else {
           entity.aiState = 'chase';
-          entity.targetX = bestTarget.x; entity.targetZ = bestTarget.z;
+          if (hasMonsterLOS(entity.x, entity.z, bestTarget.x, bestTarget.z)) {
+            entity.targetX = bestTarget.x; entity.targetZ = bestTarget.z;
+          } else if (!entity.pathTimer || entity.pathTimer <= 0 || Math.hypot(entity.targetX - entity.x, entity.targetZ - entity.z) < 0.6) {
+            const wp = findMonsterNextStep(entity.x, entity.z, bestTarget.x, bestTarget.z);
+            entity.pathTimer = 0.22;
+            if (wp.reachable) {
+              entity.targetX = wp.x; entity.targetZ = wp.z;
+            } else {
+              // Locked door blocks path: approach nearest point / door without freezing
+              entity.targetX = bestTarget.x; entity.targetZ = bestTarget.z;
+            }
+          }
         }
       } else {
         if (entity.wasChasing) {
           entity.wasChasing = false;
           playSpatialMonsterAudio('lose', entity.x, entity.z);
-          entity.stateTimer = 1.8;
+          entity.stateTimer = 1.4;
         }
         if (entity.searchCrack && entity.searchTimer > 0) {
           entity.aiState = 'search';
@@ -4039,6 +4430,16 @@
             entity.searchCrack = null;
             playSpatialMonsterAudio('lose', entity.x, entity.z);
           }
+        } else if (entity.lastSeenTimer > 0 && typeof entity.lastSeenX === 'number') {
+          entity.aiState = 'search';
+          entity.lastSeenTimer -= dt;
+          if (!entity.pathTimer || entity.pathTimer <= 0 || Math.hypot(entity.targetX - entity.x, entity.targetZ - entity.z) < 0.6) {
+            const wp = findMonsterNextStep(entity.x, entity.z, entity.lastSeenX, entity.lastSeenZ);
+            entity.pathTimer = 0.28;
+            if (wp.reachable) { entity.targetX = wp.x; entity.targetZ = wp.z; }
+            else { entity.lastSeenTimer = 0; }
+          }
+          if (Math.hypot(entity.x - entity.lastSeenX, entity.z - entity.lastSeenZ) < 0.9) entity.lastSeenTimer = 0;
         } else {
           entity.aiState = 'patrol';
         }
@@ -4066,15 +4467,56 @@
       const tLen = Math.hypot(tx, tz);
 
       if (tLen > 0.05) {
-        entity.mesh.rotation.y = Math.atan2(tx, tz);
+        const desiredYaw = Math.atan2(tx, tz);
+        let diff = desiredYaw - entity.mesh.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        entity.mesh.rotation.y += diff * Math.min(1, dt * 9.5);
+
         if (!isObserving && entity.attackTimer <= 0 && entity.catchPauseTimer <= 0) {
           let spdMult = isChasing ? 1.18 : 0.72;
-          if (entity.lvl === 2 && !isChasing) spdMult = 0.55; // Brute slow patrol, fast charge
-          if (entity.lvl === 1 && isChasing) spdMult = 1.28;  // Crawler fast scuttle
+          if (entity.lvl === 2 && !isChasing) spdMult = 0.55;
+          if (entity.lvl === 1 && isChasing) spdMult = 1.28;
           const spd = entity.speed * spdMult * dt;
-          const stepX = (tx / tLen) * spd, stepZ = (tz / tLen) * spd;
-          if (canMoveTo(entity.x + stepX, entity.z, 0.38)) entity.x += stepX;
-          if (canMoveTo(entity.x, entity.z + stepZ, 0.38)) entity.z += stepZ;
+          const dirX = tx / tLen, dirZ = tz / tLen;
+          const stepX = dirX * spd, stepZ = dirZ * spd;
+          const prevX = entity.x, prevZ = entity.z;
+          const canX = canMoveTo(entity.x + stepX, entity.z, 0.38);
+          const canZ = canMoveTo(entity.x, entity.z + stepZ, 0.38);
+          if (canX) entity.x += stepX;
+          if (canZ) entity.z += stepZ;
+
+          const moved = Math.hypot(entity.x - prevX, entity.z - prevZ);
+          if (moved < spd * 0.28) {
+            entity.stuckTimer = (entity.stuckTimer || 0) + dt;
+            // Steer around obstacle along perpendicular open direction
+            const perpA = canMoveTo(entity.x - dirZ * spd, entity.z + dirX * spd, 0.38);
+            const perpB = canMoveTo(entity.x + dirZ * spd, entity.z - dirX * spd, 0.38);
+            if (perpA) { entity.x -= dirZ * spd * 0.85; entity.z += dirX * spd * 0.85; }
+            else if (perpB) { entity.x += dirZ * spd * 0.85; entity.z -= dirX * spd * 0.85; }
+            if (entity.stuckTimer > 0.35) {
+              entity.stuckTimer = 0;
+              entity.pathTimer = 0;
+              if (isChasing && bestTarget) {
+                const wp = findMonsterNextStep(entity.x, entity.z, bestTarget.x, bestTarget.z);
+                if (wp.reachable) { entity.targetX = wp.x; entity.targetZ = wp.z; }
+              } else {
+                const offset = (GRID_SIZE * CELL_SIZE) / 2;
+                const cgx = Math.floor((entity.x + offset) / CELL_SIZE), cgz = Math.floor((entity.z + offset) / CELL_SIZE);
+                const openDirs = [[0,1],[1,0],[0,-1],[-1,0]].filter(([dx,dz]) => {
+                  const nx = cgx + dx, nz = cgz + dz;
+                  return nx > 0 && nx < GRID_SIZE - 1 && nz > 0 && nz < GRID_SIZE - 1 && grid[nz][nx] === 0;
+                });
+                if (openDirs.length > 0) {
+                  const [dx, dz] = openDirs[Math.floor(Math.random() * openDirs.length)];
+                  const p = gridToWorld(cgx + dx, cgz + dz);
+                  entity.targetX = p.x; entity.targetZ = p.z;
+                }
+              }
+            }
+          } else {
+            entity.stuckTimer = 0;
+          }
         }
       }
 
@@ -4629,7 +5071,43 @@
       if (catchLight) catchLight.position.set(camX * 0.4 + entity.catchAnchorX * 0.6, 2.4, camZ * 0.4 + entity.catchAnchorZ * 0.6);
     }
 
-    let horrorEventTimer = 14, lightFlickerTimer = 0, monsterPhaseTimer = 24;
+        const MONSTER_TAUNTS = [
+      ['أنا وراك... لا تلتفت!', 'أين أنت؟... أسمع خطواتك!', 'وينك؟... الممر يضيق عليك!', 'انتبه... أنا أقرب مما تتخيل!', 'لا تتوقف عن المشي... أنا خلفك!'],
+      ['انتبه... أنا أزحف تحت السرير!', 'وينك؟... رائحة الخوف تملأ المستشفى!', 'أين أنت؟... سأمسك بك في الظلام!', 'أنا وراك... أسمع نبضات قلبك!', 'لا تركض... الغرفة مغلقة!'],
+      ['أين أنت؟... سأحطم هذا الباب!', 'أنا خلفك مباشرة... اهرب!', 'انتبه... تسربت من الحاضنة!', 'وينك؟... لا مفر من المختبر!', 'أقترب منك في كل ثانية!'],
+      ['وينك يا صديقي؟... تعال إلى هنا!', 'انتبه... هذا ليس صوت زميلك!', 'أنا وراك... أقلد خطواتك!', 'أين أنت؟... لن تعرف من يتبعك!', 'التفت للخلف... أنا أبتسم لك!'],
+      ['أين أنت؟... حان وقت الحصاد!', 'انتبه... القاطع الكهربائي لن ينقذك!', 'أنا وراك... أسمع أنفاسك!', 'وينك؟... المصنع سيبتلعك!', 'اهرب الآن... أنا قادم نحوك!']
+    ];
+    let _lastTauntIdx = -1, _whisperBannerTimer = 0;
+
+    function speakMonsterTaunt(lvl) {
+      if (isMuted || gameState !== 'playing') return;
+      const list = MONSTER_TAUNTS[lvl] || MONSTER_TAUNTS[0];
+      let idx = Math.floor(Math.random() * list.length);
+      if (idx === _lastTauntIdx) idx = (idx + 1) % list.length;
+      _lastTauntIdx = idx;
+      const phrase = list[idx];
+      const banner = document.getElementById('horror-whisper-banner');
+      if (banner) {
+        banner.textContent = '👁️ ' + phrase;
+        banner.classList.remove('hidden');
+        _whisperBannerTimer = 2.4;
+      }
+      playHorrorScareSound(Math.random() < 0.45 ? 'scream' : 'whisper');
+      try {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(phrase);
+          u.lang = 'ar-SA';
+          u.pitch = 0.55 + (lvl * 0.05);
+          u.rate = 0.85;
+          u.volume = Math.min(1, masterVolume * 0.85);
+          window.speechSynthesis.speak(u);
+        }
+      } catch (_) {}
+    }
+
+    let horrorEventTimer = 6, lightFlickerTimer = 0, monsterPhaseTimer = 18, jumpscareCooldown = 7;
     function updateHorrorEvents(dt) {
       if (gameState !== 'playing') return;
       if (lightFlickerTimer > 0) {
@@ -4642,6 +5120,20 @@
           if (flashlight) flashlight.intensity = player.flashlightOn ? (LEVEL_CONFIGS[currentLevel]?.flashInt || 2.4) : 0;
         }
       }
+      if (_whisperBannerTimer > 0) {
+        _whisperBannerTimer -= dt;
+        if (_whisperBannerTimer <= 0) {
+          const b = document.getElementById('horror-whisper-banner');
+          if (b) b.classList.add('hidden');
+        }
+      }
+      if (typeof window._flashMonsterTimer === 'number' && window._flashMonsterTimer > 0) {
+        window._flashMonsterTimer -= dt;
+        if (window._flashMonsterTimer <= 0 && window._flashMonsterGroup) {
+          window._flashMonsterGroup.visible = false;
+        }
+      }
+      if (jumpscareCooldown > 0) jumpscareCooldown -= dt;
       horrorEventTimer -= dt;
       if (typeof window._hallucinationTimer === 'number' && window._hallucinationTimer > 0) {
         window._hallucinationTimer -= dt;
@@ -4663,7 +5155,7 @@
         }
       }
       if (horrorEventTimer <= 0) {
-        horrorEventTimer = Math.max(7, 15 - currentLevel * 1.6 + Math.random() * 8);
+        horrorEventTimer = 8.5 + Math.random() * 9.5;
         const roll = Math.random();
         if (roll < 0.22) {
           // Corridor Red Eyes hallucination ahead of player
@@ -4686,8 +5178,8 @@
             window._hallucinationGroup.rotation.y = player.yaw;
             window._hallucinationGroup.visible = true;
             window._hallucinationMode = 'eyes';
-            window._hallucinationTimer = 1.6;
-            playHorrorScareSound('whisper');
+            window._hallucinationTimer = 2.1;
+            playHorrorScareSound(Math.random() < 0.6 ? 'scream' : 'whisper');
           }
         } else if (roll < 0.42) {
           // Sudden moving shadow across corridor
@@ -4711,13 +5203,43 @@
         } else if (roll < 0.78) {
           lightFlickerTimer = 0.75;
           playHorrorScareSound('whisper');
-        } else if (roll < 0.90) {
-          playHorrorScareSound('footsteps');
-        } else if (currentLevel >= 1 && hidePhase === 'none') {
-          lightFlickerTimer = 0.55;
-          dangerVignette.style.opacity = 0.85;
+        } else if (roll < 0.62) {
+          speakMonsterTaunt(currentLevel);
+        } else if (roll < 0.72) {
+          playHorrorScareSound(Math.random() < 0.5 ? 'behind_steps' : 'behind_breath');
+        } else if (roll < 0.80) {
+          const envPool = ['scream', 'knock', 'ghost_door', 'lamp_buzz', 'laugh'];
+          const pick = envPool[Math.floor(Math.random() * envPool.length)];
+          if (pick === 'lamp_buzz') lightFlickerTimer = 0.65;
+          playHorrorScareSound(pick);
+        } else if (hidePhase === 'none' && scene && jumpscareCooldown <= 0) {
+          // Close-Up 3D Monster Face Jumpscare (non-lethal, per-player only, vanishes fast)
+          jumpscareCooldown = 18 + Math.random() * 14;
+          if (!window._flashMonsterGroup) {
+            const fm = buildAAAMonster(currentLevel, LEVEL_CONFIGS[currentLevel]);
+            const fLight = new THREE.PointLight(0xff3333, 8.5, 7.5);
+            fLight.position.set(0, 1.65, 0.85);
+            fm.mesh.add(fLight);
+            scene.add(fm.mesh);
+            window._flashMonsterGroup = fm.mesh;
+          }
+          let dJ = 1.45;
+          let fx = player.x - Math.sin(player.yaw) * dJ;
+          let fz = player.z - Math.cos(player.yaw) * dJ;
+          if (!canMoveTo(fx, fz, 0.22)) {
+            dJ = 0.95;
+            fx = player.x - Math.sin(player.yaw) * dJ;
+            fz = player.z - Math.cos(player.yaw) * dJ;
+          }
+          window._flashMonsterGroup.position.set(fx, 0.05, fz);
+          window._flashMonsterGroup.rotation.y = player.yaw;
+          window._flashMonsterGroup.visible = true;
+          window._flashMonsterTimer = 0.48;
+          lightFlickerTimer = 0.50;
+          cameraShake = Math.max(cameraShake, 0.085);
+          dangerVignette.style.opacity = 0.95;
           playHorrorScareSound('jump');
-          setTimeout(() => { if (gameState === 'playing') dangerVignette.style.opacity = 0; }, 220);
+          setTimeout(() => { if (gameState === 'playing') dangerVignette.style.opacity = 0; }, 280);
         }
       }
       // On Levels 2-5, monster can vanish & reappear closer in another corridor
@@ -4783,6 +5305,7 @@
       if (gameState !== 'playing') { if (renderer && scene && camera) renderer.render(scene, camera); return; }
 
       elapsedSeconds += dt;
+      updateAudioListener();
       if (hemiLight && (currentLevel === 0 || currentLevel === 2)) { hemiLight.intensity = LEVEL_CONFIGS[currentLevel].hemiInt * (Math.random() < 0.025 ? 0.55 : 1); }
       
       const cfg = LEVEL_CONFIGS[currentLevel];
@@ -4815,7 +5338,8 @@
       player.stamina = isSprinting ? Math.max(0, player.stamina - 26 * dt) : Math.min(100, player.stamina + 18 * dt);
       playerNoise = isSprinting ? 1.0 : (isMoving ? 0.35 : 0);
 
-      const speed = isSprinting ? 6.0 : 3.6;
+      if (energyBoostTimer > 0) energyBoostTimer = Math.max(0, energyBoostTimer - dt);
+      const speed = (isSprinting ? 6.0 : 3.6) * (energyBoostTimer > 0 ? 1.24 : 1.0);
       if (isMoving) {
         const len = Math.hypot(moveF, moveR), nf = moveF / len, nr = moveR / len;
         const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
