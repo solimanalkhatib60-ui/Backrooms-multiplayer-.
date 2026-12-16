@@ -5916,7 +5916,8 @@
           });
           (sData.fixedTasks || []).forEach(tIdx => {
             const wt = wallTasks.find(t => t.taskIndex === tIdx);
-            if (wt && !wt.fixed) { wt.fixed = true; wt.statusMat.color.setHex(currentLevel === 2 ? 0xffffff : 0x10b981); player.fixedTasks++; }
+            if (wt && !wt.fixed) { wt.fixed = true; wt.coverOpen = true; if (wt.areaLight) wt.areaLight.intensity = 1.65; wt.statusMat.color.setHex(currentLevel === 2 ? 0xffffff : 0x10b981); player.fixedTasks++; }
+            if (currentLevel === 1 && tIdx >= 0 && tIdx < revealedDigits.length) revealedDigits[tIdx] = true;
           });
           if (typeof sData.valveStep === 'number' && currentLevel === 2) { valveStep = sData.valveStep; player.fixedTasks = sData.valveStep; }
           if (typeof sData.docsCollected === 'number') docsCollected = sData.docsCollected;
@@ -5985,8 +5986,11 @@
         isHost = !!data.isHost;
         setMapSeed(data.seed);
         const savedInv = inventory.slice();
+        const savedRevealed = revealedDigits.slice();
         startLevel(data.level, false);
         inventory = savedInv;
+        savedRevealed.forEach((v, i) => { if (v) revealedDigits[i] = true; });
+        updateMissionHUD();
         if (data.players) syncRemotePlayersList(data.players);
         if (window._applySharedServerProgress) window._applySharedServerProgress(data);
         showToast('🔄 عدت إلى الفريق بنفس التقدم والمهام المكتملة!');
