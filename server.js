@@ -105,6 +105,19 @@ function generateCode() {
   return parties.has(code) ? generateCode() : code;
 }
 
+
+function releasePlayerStationLocks(party, socketId) {
+  if (!party || !party.stationStates) return;
+  for (const [stId, st] of Object.entries(party.stationStates)) {
+    if (st && st.lockedBy === socketId) {
+      st.lockedBy = null;
+      st.lockedName = null;
+      st.lockedAt = 0;
+      io.to(party.code).emit('station_unlocked', { stationId: stId });
+    }
+  }
+}
+
 function serializePlayers(party) {
   return Array.from(party.players.values()).map((p) => ({
     id: p.id,
@@ -121,6 +134,7 @@ function serializePlayers(party) {
     hp: typeof p.hp === 'number' ? p.hp : 100,
     status: p.status, // 'alive' | 'downed' | 'dead'
     emote: p.emote || 'none',
+    carriedProp: p.carriedProp || null,
     connected: p.connected
   }));
 }
@@ -138,11 +152,15 @@ function resetCurrentLevelMissions(party) {
   party.keypadSolved = false;
   party.simonSolved = false;
   party.doors = {};
+  party.units = {};
+  party.props = {};
   party.pickedLootIds.clear();
+  if (party.droppedLoot) party.droppedLoot.clear();
   party.docsCollected = 0;
   party.sharedKeys.clear();
   party.switches = {};
   party.usedDevices = new Set();
+  party.stationStates = {};
   party.entity = null;
 }
 
@@ -160,9 +178,14 @@ function checkTeamWipe(party) {
 io.on('connection', (socket) => {
   let currentCode = null;
 
-  socket.on('create_party', ({ name, token, profileId, level = 0, difficulty = 'normal' }) => {
+  socket.on('create_party', ({ name, token, profileId, level = 0, difficulty = 'normal', unlockedLevel = 0 }) => {
     const cleanProfile = String(profileId || '').trim().slice(0, 64);
-    const maxUnlocked = getProfileUnlockedLevel(cleanProfile);
+    const clientUnlocked = Math.max(0, Math.min(MAX_LEVEL_INDEX, Math.floor(Number(unlockedLevel) || 0)));
+    let maxUnlocked = Math.max(getProfileUnlockedLevel(cleanProfile), clientUnlocked);
+    if (cleanProfile && maxUnlocked > getProfileUnlockedLevel(cleanProfile)) {
+      progressStore.set(cleanProfile, maxUnlocked);
+      saveProgressStore();
+    }
     const reqLevel = Math.max(0, Math.min(MAX_LEVEL_INDEX, Math.floor(Number(level) || 0)));
     if (reqLevel > maxUnlocked) {
       socket.emit('party_error', '🔒 هذه المرحلة مقفلة! أكمل المرحلة السابقة أولاً.');
@@ -185,11 +208,15 @@ io.on('connection', (socket) => {
       keypadSolved: false,
       simonSolved: false,
       doors: {},
+      units: {},
+      props: {},
       pickedLootIds: new Set(),
+      droppedLoot: new Map(),
       docsCollected: 0,
       sharedKeys: new Set(),
       switches: {},
       usedDevices: new Set(),
+      stationStates: {},
       entity: null,
       players: new Map()
     };
@@ -206,6 +233,7 @@ io.on('connection', (socket) => {
       lastHitAt: 0,
       status: 'alive',
       emote: 'none',
+      carriedProp: null,
       connected: true,
       graceTimer: null
     });
@@ -218,6 +246,7 @@ io.on('connection', (socket) => {
       isHost: true,
       seed: party.seed,
       level: party.level,
+      unlockedLevel: Math.max(party.unlockedLevel || 0, party.level || 0),
       difficulty: party.difficulty,
       started: false,
       players: serializePlayers(party)
@@ -267,6 +296,8 @@ io.on('connection', (socket) => {
         lastHitAt: 0,
         status: 'alive',
         emote: 'none',
+        carriedProp: null,
+      carriedProp: null,
         connected: true,
         graceTimer: null
       });
@@ -280,6 +311,7 @@ io.on('connection', (socket) => {
       isHost: party.hostId === socket.id,
       seed: party.seed,
       level: party.level,
+      unlockedLevel: Math.max(party.unlockedLevel || 0, party.level || 0),
       difficulty: party.difficulty,
       started: party.started,
       collectedIds: Array.from(party.collectedIds),
@@ -288,28 +320,37 @@ io.on('connection', (socket) => {
       keypadSolved: party.keypadSolved,
       simonSolved: party.simonSolved,
       doors: party.doors,
+      units: party.units,
+      props: party.props,
       pickedLootIds: Array.from(party.pickedLootIds),
       docsCollected: party.docsCollected || 0,
       sharedKeys: Array.from(party.sharedKeys || []),
       switches: party.switches,
       usedDevices: Array.from(party.usedDevices || []),
+      stationStates: party.stationStates || {},
       players: serializePlayers(party)
     });
     broadcastPlayers(party);
   });
 
-  socket.on('start_game', ({ level, difficulty }) => {
+  socket.on('start_game', ({ level, difficulty, unlockedLevel = 0 }) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
     if (!party || party.hostId !== socket.id) return;
     const reqLevel = Math.max(0, Math.min(MAX_LEVEL_INDEX, Math.floor(Number(level) || 0)));
-    let hostMax = party.unlockedLevel || 0;
+    const clientUnlocked = Math.max(0, Math.min(MAX_LEVEL_INDEX, Math.floor(Number(unlockedLevel) || 0)));
+    let hostMax = Math.max(party.unlockedLevel || 0, clientUnlocked);
     for (const p of party.players.values()) {
       if (p.id === socket.id && p.profileId) {
         hostMax = Math.max(hostMax, getProfileUnlockedLevel(p.profileId));
+        if (hostMax > getProfileUnlockedLevel(p.profileId)) {
+          progressStore.set(p.profileId, hostMax);
+          saveProgressStore();
+        }
         break;
       }
     }
+    party.unlockedLevel = hostMax;
     if (reqLevel > hostMax) {
       socket.emit('party_error', '🔒 هذه المرحلة مقفلة! أكمل المرحلة السابقة أولاً.');
       return;
@@ -323,11 +364,16 @@ io.on('connection', (socket) => {
     party.keypadSolved = false;
     party.simonSolved = false;
     party.doors = {};
+    party.units = {};
+    party.props = {};
     party.pickedLootIds.clear();
+  if (party.droppedLoot) party.droppedLoot.clear();
     party.docsCollected = 0;
     party.sharedKeys.clear();
     party.switches = {};
     party.usedDevices = new Set();
+    party.stationStates = {};
+  party.stationStates = {};
     party.entity = null;
     party.started = true;
     for (const p of party.players.values()) {
@@ -341,6 +387,7 @@ io.on('connection', (socket) => {
     io.to(party.code).emit('game_started', {
       seed: party.seed,
       level: party.level,
+      unlockedLevel: Math.max(party.unlockedLevel || 0, party.level || 0),
       difficulty: party.difficulty,
       players: serializePlayers(party)
     });
@@ -355,11 +402,16 @@ io.on('connection', (socket) => {
     party.keypadSolved = false;
     party.simonSolved = false;
     party.doors = {};
+    party.units = {};
+    party.props = {};
     party.pickedLootIds.clear();
+  if (party.droppedLoot) party.droppedLoot.clear();
     party.docsCollected = 0;
     party.sharedKeys.clear();
     party.switches = {};
     party.usedDevices = new Set();
+    party.stationStates = {};
+  party.stationStates = {};
     party.entity = null;
     for (const p of party.players.values()) {
       if (p.status === 'downed' || p.status === 'dead') p.status = 'alive';
@@ -449,9 +501,11 @@ io.on('connection', (socket) => {
               const dmg = party.level === 2 ? 60 : 50;
               p.hp = Math.max(0, (typeof p.hp === 'number' ? p.hp : 100) - dmg);
               const lethal = p.hp <= 0;
+              if (lethal) p.lastHitAt = now + 4500;
               io.to(party.code).emit('monster_attack_result', {
                 targetId: p.id, targetName: p.name, hp: p.hp, damage: dmg, lethal,
-                lvl: party.level, ex: party.entity.x, ez: party.entity.z
+                lvl: party.level, ex: party.entity.x, ez: party.entity.z,
+                px: p.x, pz: p.z, catchDur: lethal ? 4.2 : 0.48
               });
             }
           }
@@ -462,9 +516,19 @@ io.on('connection', (socket) => {
   });
 
   socket.on('collect_item', (itemIdx) => {
-    if (!currentCode) return;
+    if (!currentCode) {
+      socket.emit('collect_item_failed', { itemIdx, reason: 'لست داخل غرفة لعب نشطة', alreadyCollected: false });
+      return;
+    }
     const party = parties.get(currentCode);
-    if (!party || party.collectedIds.has(itemIdx)) return;
+    if (!party) {
+      socket.emit('collect_item_failed', { itemIdx, reason: 'الغرفة غير موجودة', alreadyCollected: false });
+      return;
+    }
+    if (party.collectedIds.has(itemIdx)) {
+      socket.emit('collect_item_failed', { itemIdx, reason: 'تم جمع هذا الغرض بالفعل من لاعب آخر', alreadyCollected: true });
+      return;
+    }
     party.collectedIds.add(itemIdx);
     let collectorName = 'أحد أعضاء الفريق';
     for (const p of party.players.values()) { if (p.id === socket.id) { collectorName = p.name; break; } }
@@ -510,6 +574,36 @@ io.on('connection', (socket) => {
     io.to(party.code).emit('puzzle_synced', { type });
   });
 
+
+  socket.on('shadow_sync', (st) => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party || party.hostId !== socket.id) return;
+    party.shadowEntity = {
+      x: Number(st.x) || 0,
+      z: Number(st.z) || 0,
+      ry: Number(st.ry) || 0,
+      visible: !!st.visible,
+      mode: String(st.mode || 'dormant')
+    };
+    socket.to(party.code).emit('shadow_moved', party.shadowEntity);
+  });
+
+  socket.on('horror_event', (evt) => {
+    if (!currentCode || !evt || !evt.type) return;
+    const party = parties.get(currentCode);
+    if (!party) return;
+    const now = Date.now();
+    if (party.lastHorrorAt && now - party.lastHorrorAt < 28000) return; // enforce >= 28s anti-stacking
+    party.lastHorrorAt = now;
+    socket.to(party.code).emit('horror_event_synced', {
+      type: String(evt.type).slice(0, 32),
+      x: Number(evt.x) || 0,
+      z: Number(evt.z) || 0,
+      fromId: socket.id
+    });
+  });
+
   socket.on('entity_sync', (entState) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
@@ -520,23 +614,41 @@ io.on('connection', (socket) => {
       ry: Number(entState.ry) || 0,
       aiState: entState.aiState || 'patrol'
     };
+    if (entState.e2) {
+      party.entity2 = {
+        x: Number(entState.e2.x) || 0,
+        z: Number(entState.e2.z) || 0,
+        ry: Number(entState.e2.ry) || 0,
+        aiState: entState.e2.aiState || 'patrol',
+        lvl: Number(entState.e2.lvl) || 0
+      };
+    }
     socket.to(party.code).emit('entity_moved', entState);
     if (party.started) {
       const now = Date.now();
-      for (const p of party.players.values()) {
-        if (!p.connected || p.status !== 'alive' || !p.hasMovedOnce) continue;
-        const dist = Math.hypot(party.entity.x - p.x, party.entity.z - p.z);
-        if (dist <= 1.55 && now - (p.lastHitAt || 0) >= 1100) {
-          p.lastHitAt = now;
-          const dmg = party.level === 2 ? 60 : 50;
-          p.hp = Math.max(0, (typeof p.hp === 'number' ? p.hp : 100) - dmg);
-          const lethal = p.hp <= 0;
-          io.to(party.code).emit('monster_attack_result', {
-            targetId: p.id, targetName: p.name, hp: p.hp, damage: dmg, lethal,
-            lvl: party.level, ex: party.entity.x, ez: party.entity.z
-          });
-          break;
+      const monsters = [{ idx: 1, x: party.entity.x, z: party.entity.z, lvl: party.level }];
+      if (party.entity2) monsters.push({ idx: 2, x: party.entity2.x, z: party.entity2.z, lvl: party.entity2.lvl });
+      for (const mon of monsters) {
+        let hitSomeone = false;
+        for (const p of party.players.values()) {
+          if (!p.connected || p.status !== 'alive' || !p.hasMovedOnce) continue;
+          const dist = Math.hypot(mon.x - p.x, mon.z - p.z);
+          if (dist <= 1.55 && now - (p.lastHitAt || 0) >= 1100) {
+            p.lastHitAt = now;
+            const dmg = mon.lvl === 2 ? 60 : 50;
+            p.hp = Math.max(0, (typeof p.hp === 'number' ? p.hp : 100) - dmg);
+            const lethal = p.hp <= 0;
+            if (lethal) p.lastHitAt = now + 4500;
+            io.to(party.code).emit('monster_attack_result', {
+              targetId: p.id, targetName: p.name, hp: p.hp, damage: dmg, lethal,
+              lvl: mon.lvl, ex: mon.x, ez: mon.z,
+              px: p.x, pz: p.z, catchDur: lethal ? 4.2 : 0.48, monsterIdx: mon.idx
+            });
+            hitSomeone = true;
+            break;
+          }
         }
+        if (hitSomeone) break;
       }
     }
   });
@@ -578,7 +690,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('monster_attack_player', ({ targetId, lvl, damage, ex, ez }) => {
+  socket.on('monster_attack_player', ({ targetId, lvl, damage, ex, ez, monsterIdx }) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
     if (!party || party.hostId !== socket.id || !party.started) return;
@@ -591,6 +703,7 @@ io.on('connection', (socket) => {
         const dmg = Math.max(10, Math.min(100, Number(damage) || 50));
         p.hp = Math.max(0, (typeof p.hp === 'number' ? p.hp : 100) - dmg);
         const lethal = p.hp <= 0;
+        if (lethal) p.lastHitAt = now + 4500;
         io.to(party.code).emit('monster_attack_result', {
           targetId: p.id,
           targetName: p.name,
@@ -599,7 +712,11 @@ io.on('connection', (socket) => {
           lethal,
           lvl: Number(lvl) || 0,
           ex: Number(ex) || 0,
-          ez: Number(ez) || 0
+          ez: Number(ez) || 0,
+          px: Number(p.x) || 0,
+          pz: Number(p.z) || 0,
+          catchDur: lethal ? 4.2 : 0.48,
+          monsterIdx: Number(monsterIdx) === 2 ? 2 : 1
         });
         break;
       }
@@ -630,13 +747,55 @@ io.on('connection', (socket) => {
     io.to(party.code).emit('door_toggled', { doorIdx, isOpen: !!isOpen, unlocked: !!unlocked });
   });
 
-  socket.on('pickup_loot', ({ lootId, lootType, lootName }) => {
+  socket.on('toggle_unit', ({ unitIdx, isOpen, occupantId }) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
-    if (!party || party.pickedLootIds.has(lootId)) return;
+    if (!party) return;
+    party.units[unitIdx] = { isOpen: !!isOpen, occupantId: occupantId || null };
+    socket.to(party.code).emit('unit_toggled', { unitIdx, isOpen: !!isOpen, occupantId: occupantId || null });
+  });
+
+  socket.on('monster_open_unit', ({ unitIdx, targetId }) => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party || party.hostId !== socket.id) return;
+    party.units[unitIdx] = { isOpen: true, occupantId: null };
+    for (const p of party.players.values()) {
+      if (p.id === targetId && p.status === 'hidden') {
+        p.status = 'alive';
+        io.to(party.code).emit('player_status_changed', { id: targetId, name: p.name, status: 'alive' });
+        break;
+      }
+    }
+    io.to(party.code).emit('monster_opened_unit', { unitIdx, targetId });
+  });
+
+  socket.on('move_prop', ({ propId, x, z, rotY, tiltZ }) => {
+    if (!currentCode || !propId) return;
+    const party = parties.get(currentCode);
+    if (!party) return;
+    party.props[propId] = { x: Number(x) || 0, z: Number(z) || 0, rotY: Number(rotY) || 0, tiltZ: Number(tiltZ) || 0 };
+    socket.to(party.code).emit('prop_moved', { propId, ...party.props[propId] });
+  });
+
+  socket.on('pickup_loot', ({ lootId, lootType, lootName }) => {
+    if (!currentCode) {
+      socket.emit('loot_pickup_failed', { lootId, reason: 'لست داخل غرفة لعب نشطة', alreadyPicked: false });
+      return;
+    }
+    const party = parties.get(currentCode);
+    if (!party) {
+      socket.emit('loot_pickup_failed', { lootId, reason: 'الغرفة غير موجودة', alreadyPicked: false });
+      return;
+    }
+    if (party.pickedLootIds.has(lootId)) {
+      socket.emit('loot_pickup_failed', { lootId, reason: 'تم التقاط هذا الغرض بالفعل من لاعب آخر', alreadyPicked: true });
+      return;
+    }
     party.pickedLootIds.add(lootId);
+    if (party.droppedLoot) party.droppedLoot.delete(lootId);
     if (lootType === 'lore_doc') party.docsCollected = (party.docsCollected || 0) + 1;
-    if (lootType && (lootType.startsWith('key') || lootType.startsWith('card'))) {
+    if (lootType && (lootType.startsWith('key') || lootType.startsWith('card') || lootType.endsWith('_key') || lootType.endsWith('_card'))) {
       party.sharedKeys.add(lootType);
     }
     let pickerName = 'أحد أعضاء الفريق';
@@ -678,11 +837,16 @@ io.on('connection', (socket) => {
           keypadSolved: party.keypadSolved,
           simonSolved: party.simonSolved,
           doors: party.doors,
+          units: party.units,
+          props: party.props,
           pickedLootIds: Array.from(party.pickedLootIds),
+          droppedLoot: Array.from((party.droppedLoot || new Map()).values()),
           docsCollected: party.docsCollected || 0,
           sharedKeys: Array.from(party.sharedKeys),
           switches: party.switches,
           usedDevices: Array.from(party.usedDevices || []),
+          stationStates: party.stationStates || {},
+      stationStates: party.stationStates || {},
           players: serializePlayers(party)
         });
         io.to(party.code).emit('player_status_changed', { id: socket.id, name: p.name, status: 'alive' });
@@ -695,9 +859,11 @@ io.on('connection', (socket) => {
   socket.on('drop_loot', (lootData) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
-    if (!party) return;
-    if (lootData && lootData.id) party.pickedLootIds.delete(lootData.id);
-    io.to(party.code).emit('loot_dropped', lootData);
+    if (!party || !lootData || !lootData.id) return;
+    party.pickedLootIds.delete(lootData.id);
+    if (!party.droppedLoot) party.droppedLoot = new Map();
+    party.droppedLoot.set(lootData.id, lootData);
+    socket.to(party.code).emit('loot_dropped', lootData);
   });
 
   socket.on('give_item', ({ targetId, item, fromName }) => {
@@ -740,6 +906,102 @@ io.on('connection', (socket) => {
     }
   });
 
+
+  socket.on('station_lock', ({ stationId }) => {
+    if (!currentCode || !stationId) return;
+    const party = parties.get(currentCode);
+    if (!party) return;
+    if (!party.stationStates) party.stationStates = {};
+    if (!party.stationStates[stationId]) party.stationStates[stationId] = { step: 0, data: {}, lockedBy: null, lockedName: null, lockedAt: 0, completed: false };
+    const st = party.stationStates[stationId];
+    const now = Date.now();
+    if (st.lockedBy && st.lockedBy !== socket.id && (now - (st.lockedAt || 0) < 18000)) {
+      const holderAlive = Array.from(party.players.values()).some(p => p.id === st.lockedBy && p.connected && p.status === 'alive');
+      if (holderAlive) {
+        socket.emit('station_lock_denied', { stationId, lockedName: st.lockedName || 'زميلك' });
+        return;
+      }
+    }
+    let myName = 'أحد أعضاء الفريق';
+    for (const p of party.players.values()) { if (p.id === socket.id) { myName = p.name; break; } }
+    st.lockedBy = socket.id;
+    st.lockedName = myName;
+    st.lockedAt = now;
+    io.to(party.code).emit('station_locked', { stationId, lockedBy: socket.id, lockedName: myName });
+  });
+
+  socket.on('station_unlock', ({ stationId }) => {
+    if (!currentCode || !stationId) return;
+    const party = parties.get(currentCode);
+    if (!party || !party.stationStates || !party.stationStates[stationId]) return;
+    const st = party.stationStates[stationId];
+    if (st.lockedBy === socket.id) {
+      st.lockedBy = null;
+      st.lockedName = null;
+      st.lockedAt = 0;
+      io.to(party.code).emit('station_unlocked', { stationId });
+    }
+  });
+
+  socket.on('station_step', ({ stationId, step, patchData, completed, taskIdx }) => {
+    if (!currentCode || !stationId) return;
+    const party = parties.get(currentCode);
+    if (!party) return;
+    if (!party.stationStates) party.stationStates = {};
+    if (!party.stationStates[stationId]) party.stationStates[stationId] = { step: 0, data: {}, lockedBy: null, lockedName: null, lockedAt: 0, completed: false };
+    const st = party.stationStates[stationId];
+    if (typeof step === 'number') st.step = Math.max(st.step || 0, step);
+    if (patchData && typeof patchData === 'object') st.data = Object.assign({}, st.data || {}, patchData);
+    if (completed) {
+      st.completed = true;
+      st.lockedBy = null;
+      st.lockedName = null;
+      st.lockedAt = 0;
+      if (typeof taskIdx === 'number' && !party.fixedTasks.has(taskIdx)) {
+        party.fixedTasks.add(taskIdx);
+        let fixerName = 'أحد أعضاء الفريق';
+        for (const p of party.players.values()) { if (p.id === socket.id) { fixerName = p.name; break; } }
+        io.to(party.code).emit('wall_task_fixed', {
+          taskIdx,
+          fixerName,
+          valveStep: party.valveStep,
+          totalFixed: party.fixedTasks.size
+        });
+      }
+    }
+    let actorName = 'أحد أعضاء الفريق';
+    for (const p of party.players.values()) { if (p.id === socket.id) { actorName = p.name; break; } }
+    io.to(party.code).emit('station_step_synced', {
+      stationId,
+      step: st.step,
+      data: st.data,
+      completed: !!st.completed,
+      actorId: socket.id,
+      actorName
+    });
+  });
+
+  socket.on('player_carry', ({ carriedProp }) => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party) return;
+    const cleanProp = (typeof carriedProp === 'string' && carriedProp.length <= 32) ? carriedProp : null;
+    for (const p of party.players.values()) {
+      if (p.id === socket.id) {
+        p.carriedProp = cleanProp;
+        socket.to(party.code).emit('player_carried', { id: socket.id, carriedProp: cleanProp });
+        break;
+      }
+    }
+  });
+
+  socket.on('player_action_anim', ({ kind, duration }) => {
+    if (!currentCode) return;
+    const party = parties.get(currentCode);
+    if (!party) return;
+    socket.to(party.code).emit('player_action_anim_synced', { id: socket.id, kind: String(kind || 'tool'), duration: Math.min(2, Number(duration) || 0.5) });
+  });
+
   socket.on('player_hide', ({ hidden }) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
@@ -757,6 +1019,7 @@ io.on('connection', (socket) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
     if (!party) return;
+    releasePlayerStationLocks(party, socket.id);
     for (const [tok, p] of party.players.entries()) {
       if (p.id === socket.id) {
         if (p.graceTimer) clearTimeout(p.graceTimer);
@@ -782,6 +1045,7 @@ io.on('connection', (socket) => {
     if (!currentCode) return;
     const party = parties.get(currentCode);
     if (!party) return;
+    releasePlayerStationLocks(party, socket.id);
     let foundToken = null;
     for (const [tok, p] of party.players.entries()) {
       if (p.id === socket.id) {
